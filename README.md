@@ -1,122 +1,228 @@
-#  LLM-SQL Conversion from Natural Language
+# 🚀 QueryPilot AI
 
-**An End-to-End LLM + LangChain project that connects directly to a MySQL database and answers business queries in plain English.**
+### AI-Powered Natural Language to SQL Analytics using LangChain, Google Gemini & MySQL
 
-With this system, a store manager can simply type:
+QueryPilot AI is an intelligent Natural Language to SQL assistant that enables users to interact with relational databases using plain English. Instead of manually writing SQL queries, users can simply ask business questions, and the application automatically generates, executes, and returns accurate results from a live MySQL database.
 
-> *"How many white Adidas t-shirts are left in stock?"*
-> and get the exact answer — powered by **Google Gemini (PaLM)**, **LangChain**, and **MySQL**.
-
----
-
-## Features
-
-* **Natural Language to SQL** – Convert user questions into syntactically correct SQL queries.
-* **Database-Backed Intelligence** – Runs queries directly on a live MySQL database.
-* **Few-Shot Learning** – Improves query generation accuracy using curated examples.
-* **Hugging Face Embeddings + ChromaDB** – Vector store for semantic similarity search.
-* **Streamlit UI** – Clean, interactive interface for non-technical users.
-* **Real-World Use Case** – Designed for a retail scenario (inventory, sales, discounts).
+Built using **Google Gemini**, **LangChain**, **MySQL**, **ChromaDB**, and **Streamlit**, QueryPilot AI demonstrates how Large Language Models can simplify business analytics and database exploration for both technical and non-technical users.
 
 ---
 
-##  Example Queries
+## 📖 Overview
 
-* How many total t-shirts are left in stock?
-* How many XS-size white Nike t-shirts are available?
-* What is the total price of inventory for all S-size t-shirts?
-* If we sell all small Adidas shirts today after discounts, how much revenue will we generate?
+Organizations generate large amounts of structured data, but extracting insights often requires SQL expertise.
 
----
+QueryPilot AI bridges this gap by allowing users to ask questions naturally, such as:
 
-## Tech Stack
+> **"How many white Adidas T-shirts are left in stock?"**
 
-* **LLM:** Google Gemini (PaLM API via LangChain)
-* **Framework:** LangChain
-* **Embeddings:** HuggingFace `all-MiniLM-L6-v2`
-* **Vector Store:** ChromaDB
-* **UI:** Streamlit
-* **Database:** MySQL
-* **Prompting:** Few-Shot Examples
+The application automatically:
+
+- Understands the user's intent
+- Retrieves relevant examples using semantic search
+- Generates an optimized SQL query
+- Executes the query on a MySQL database
+- Returns the final result through an intuitive web interface
 
 ---
 
-## Installation
+# ✨ Features
 
-1. **Clone the repository**
-
-   ```bash
-   git clone https://github.com/AjStyles1202/LLM-SQL-conversionfromtext.git
-   cd LLM-SQL-conversionfromtext
-   ```
-
-2. **Create a virtual environment** (optional but recommended)
-
-   ```bash
-   python -m venv venv
-   source venv/bin/activate     # Mac/Linux
-   venv\Scripts\activate        # Windows
-   ```
-
-3. **Install dependencies**
-
-   ```bash
-   pip install -r requirements.txt
-   ```
-
-4. **Get your Google API key**
-
-   * Visit [MakerSuite](https://makersuite.google.com/)
-   * Create a `.env` file in the project root:
-
-     ```env
-     GOOGLE_API_KEY="your_api_key_here"
-     ```
-
-5. **Set up the database**
-
-   * Start your MySQL server.
-   * Run the SQL script:
-
-     ```sql
-     SOURCE database/db_creation_atliq_t_shirts.sql;
-     ```
+- 🤖 Natural Language → SQL conversion using Google Gemini
+- 🧠 Few-shot prompting with LangChain
+- 🔍 Semantic example retrieval using ChromaDB
+- 📚 Hugging Face sentence embeddings
+- 🗄️ Live MySQL database integration
+- 💻 Interactive Streamlit web interface
+- ⚡ Fast and accurate SQL query generation
+- 📊 Retail inventory analytics use case
 
 ---
 
-## ▶️ Usage
+# 🏗️ System Architecture
 
-Run the Streamlit app:
+```text
+                  User Query
+                      │
+                      ▼
+              Streamlit Interface
+                      │
+                      ▼
+              LangChain Pipeline
+                      │
+      Semantic Example Retrieval
+          (ChromaDB + Embeddings)
+                      │
+                      ▼
+             Google Gemini LLM
+                      │
+              SQL Query Generation
+                      │
+                      ▼
+                MySQL Database
+                      │
+                      ▼
+              Query Execution
+                      │
+                      ▼
+                Display Results
+```
+
+---
+
+# 📸 Example Queries
+
+- How many white Adidas T-shirts are left in stock?
+- Show all XS-size Nike T-shirts.
+- Calculate the total inventory value.
+- Which brand has the highest remaining stock?
+- Estimate revenue after applying discounts.
+
+---
+
+# 🛠️ Technology Stack
+
+| Category | Technology |
+|----------|------------|
+| Language | Python |
+| LLM | Google Gemini |
+| Framework | LangChain |
+| Database | MySQL |
+| Vector Database | ChromaDB |
+| Embeddings | Hugging Face (all-MiniLM-L6-v2) |
+| UI | Streamlit |
+
+---
+
+# 📂 Project Structure
+
+```text
+QueryPilot-AI/
+│
+├── main.py                  # Streamlit application
+├── langchain_helper.py      # LangChain workflow
+├── few_shots.py             # Few-shot prompt examples
+├── requirements.txt         # Project dependencies
+├── t_shirt_llm.ipynb        # Development notebook
+├── README.md
+└── .gitignore
+```
+
+---
+
+# ⚙️ Installation
+
+## Clone the repository
+
+```bash
+git clone https://github.com/jeeninub/QueryPilot-AI.git
+cd QueryPilot-AI
+```
+
+---
+
+## Create a Virtual Environment
+
+### Windows
+
+```bash
+python -m venv venv
+venv\Scripts\activate
+```
+
+### Linux / macOS
+
+```bash
+python3 -m venv venv
+source venv/bin/activate
+```
+
+---
+
+## Install Dependencies
+
+```bash
+pip install -r requirements.txt
+```
+
+---
+
+## Configure Environment Variables
+
+Create an **api.env** file in the project root.
+
+```env
+GOOGLE_API_KEY=YOUR_API_KEY
+```
+
+---
+
+## Configure MySQL
+
+- Install MySQL Server.
+- Create the retail inventory database.
+- Import the provided SQL dataset.
+- Update database credentials if required.
+
+---
+
+# ▶️ Run the Application
 
 ```bash
 streamlit run main.py
 ```
 
-The app will open in your browser. Type your question in natural language, and the system will:
-
-1. Convert it to SQL
-2. Run the query
-3. Display the result
+Open your browser and start asking questions in natural language.
 
 ---
 
-## 📂 Project Structure
+# 🔄 Workflow
 
-```
-├── main.py                  # Streamlit UI
-├── langchain_helper.py      # LangChain logic & query generation
-├── few_shots.py             # Few-shot examples
-├── requirements.txt         # Project dependencies
-├── database/
-│   └── db_creation_atliq_t_shirts.sql
-└── .env                     # API key & environment variables
-```
+1. User submits a business question.
+2. LangChain retrieves relevant few-shot examples.
+3. ChromaDB performs semantic similarity search.
+4. Google Gemini generates an SQL query.
+5. SQL executes on the MySQL database.
+6. Results are displayed in the Streamlit interface.
 
 ---
 
-## 💡 Future Improvements
+# 💼 Applications
 
-* Support for **multiple databases** (PostgreSQL, SQLite).
-* Add **chart/graph visualizations** for query results.
-* Integrate **user authentication** for secure access.
-* Fine-tune LLM for specific domain vocabularies.
+- Business Intelligence
+- Retail Inventory Management
+- Sales Analytics
+- AI-Powered Database Querying
+- Natural Language Data Exploration
+- SQL Automation
+
+---
+
+# 🚀 Future Enhancements
+
+- PostgreSQL support
+- SQLite support
+- SQL explanation mode
+- Interactive charts & dashboards
+- Query history
+- Multi-database support
+- Authentication & role-based access
+- Export results to CSV and Excel
+
+---
+
+# 👨‍💻 Author
+
+**Sujal Jain**
+
+B.Tech Computer Science Engineering
+
+The LNM Institute of Information Technology, Jaipur
+
+GitHub: https://github.com/jeeninub
+
+---
+
+## ⭐ Support
+
+If you found this project useful, consider giving it a **Star ⭐** on GitHub.
