@@ -1,0 +1,35 @@
+"""Settings, read from the environment (or a local .env file)."""
+
+import os
+from dataclasses import dataclass
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+DEMO_DB = ROOT / "data" / "demo.db"
+
+
+@dataclass(frozen=True)
+class Settings:
+    google_api_key: str | None
+    model: str
+    database_url: str | None  # None means the bundled SQLite demo database
+    allowed_tables: tuple[str, ...]  # empty means every table in the database
+    max_rows: int
+    timeout_seconds: int
+
+
+def load_settings() -> Settings:
+    from dotenv import load_dotenv
+
+    load_dotenv(ROOT / ".env")
+    env = os.environ.get
+    return Settings(
+        google_api_key=env("GOOGLE_API_KEY") or None,
+        model=env("QUERYPILOT_MODEL") or "gemini-3.8-flash",
+        database_url=env("DATABASE_URL") or None,
+        allowed_tables=tuple(
+            t.strip() for t in (env("ALLOWED_TABLES") or "").split(",") if t.strip()
+        ),
+        max_rows=int(env("MAX_ROWS") or 200),
+        timeout_seconds=int(env("QUERY_TIMEOUT_SECONDS") or 5),
+    )
