@@ -1,228 +1,127 @@
-# 🚀 QueryPilot AI
+# QueryPilot
 
-### AI-Powered Natural Language to SQL Analytics using LangChain, Google Gemini & MySQL
+[![CI](https://github.com/jeeninub/QueryPilot-AI/actions/workflows/ci.yml/badge.svg)](https://github.com/jeeninub/QueryPilot-AI/actions/workflows/ci.yml)
 
-QueryPilot AI is an intelligent Natural Language to SQL assistant that enables users to interact with relational databases using plain English. Instead of manually writing SQL queries, users can simply ask business questions, and the application automatically generates, executes, and returns accurate results from a live MySQL database.
+Ask a SQL database a question in plain English. QueryPilot writes the query with Google Gemini, checks that it is safe, runs it read-only, and shows you the rows along with the SQL.
 
-Built using **Google Gemini**, **LangChain**, **MySQL**, **ChromaDB**, and **Streamlit**, QueryPilot AI demonstrates how Large Language Models can simplify business analytics and database exploration for both technical and non-technical users.
+It works on MySQL and SQLite. A small t-shirt store database is included, so you can try it without setting up a server.
 
----
+## Run it
 
-## 📖 Overview
-
-Organizations generate large amounts of structured data, but extracting insights often requires SQL expertise.
-
-QueryPilot AI bridges this gap by allowing users to ask questions naturally, such as:
-
-> **"How many white Adidas T-shirts are left in stock?"**
-
-The application automatically:
-
-- Understands the user's intent
-- Retrieves relevant examples using semantic search
-- Generates an optimized SQL query
-- Executes the query on a MySQL database
-- Returns the final result through an intuitive web interface
-
----
-
-# ✨ Features
-
-- 🤖 Natural Language → SQL conversion using Google Gemini
-- 🧠 Few-shot prompting with LangChain
-- 🔍 Semantic example retrieval using ChromaDB
-- 📚 Hugging Face sentence embeddings
-- 🗄️ Live MySQL database integration
-- 💻 Interactive Streamlit web interface
-- ⚡ Fast and accurate SQL query generation
-- 📊 Retail inventory analytics use case
-
----
-
-# 🏗️ System Architecture
-
-```text
-                  User Query
-                      │
-                      ▼
-              Streamlit Interface
-                      │
-                      ▼
-              LangChain Pipeline
-                      │
-      Semantic Example Retrieval
-          (ChromaDB + Embeddings)
-                      │
-                      ▼
-             Google Gemini LLM
-                      │
-              SQL Query Generation
-                      │
-                      ▼
-                MySQL Database
-                      │
-                      ▼
-              Query Execution
-                      │
-                      ▼
-                Display Results
-```
-
----
-
-# 📸 Example Queries
-
-- How many white Adidas T-shirts are left in stock?
-- Show all XS-size Nike T-shirts.
-- Calculate the total inventory value.
-- Which brand has the highest remaining stock?
-- Estimate revenue after applying discounts.
-
----
-
-# 🛠️ Technology Stack
-
-| Category | Technology |
-|----------|------------|
-| Language | Python |
-| LLM | Google Gemini |
-| Framework | LangChain |
-| Database | MySQL |
-| Vector Database | ChromaDB |
-| Embeddings | Hugging Face (all-MiniLM-L6-v2) |
-| UI | Streamlit |
-
----
-
-# 📂 Project Structure
-
-```text
-QueryPilot-AI/
-│
-├── main.py                  # Streamlit application
-├── langchain_helper.py      # LangChain workflow
-├── few_shots.py             # Few-shot prompt examples
-├── requirements.txt         # Project dependencies
-├── t_shirt_llm.ipynb        # Development notebook
-├── README.md
-└── .gitignore
-```
-
----
-
-# ⚙️ Installation
-
-## Clone the repository
+You need Python 3.12 and a free [Gemini API key](https://aistudio.google.com/apikey).
 
 ```bash
 git clone https://github.com/jeeninub/QueryPilot-AI.git
 cd QueryPilot-AI
-```
-
----
-
-## Create a Virtual Environment
-
-### Windows
-
-```bash
-python -m venv venv
-venv\Scripts\activate
-```
-
-### Linux / macOS
-
-```bash
-python3 -m venv venv
-source venv/bin/activate
-```
-
----
-
-## Install Dependencies
-
-```bash
+python -m venv .venv
+.venv\Scripts\activate          # Linux/macOS: source .venv/bin/activate
 pip install -r requirements.txt
+copy .env.example .env          # Linux/macOS: cp .env.example .env
 ```
 
----
-
-## Configure Environment Variables
-
-Create an **api.env** file in the project root.
-
-```env
-GOOGLE_API_KEY=YOUR_API_KEY
-```
-
----
-
-## Configure MySQL
-
-- Install MySQL Server.
-- Create the retail inventory database.
-- Import the provided SQL dataset.
-- Update database credentials if required.
-
----
-
-# ▶️ Run the Application
+Put your key in `.env`, then:
 
 ```bash
 streamlit run main.py
 ```
 
-Open your browser and start asking questions in natural language.
+The first question takes longer because the embedding model (about 90 MB) is downloaded once.
 
----
+Some questions to try:
 
-# 🔄 Workflow
+- How many white Adidas t-shirts are in stock?
+- Which brand has the highest inventory value?
+- What would we earn from all Van Heusen shirts after discounts?
 
-1. User submits a business question.
-2. LangChain retrieves relevant few-shot examples.
-3. ChromaDB performs semantic similarity search.
-4. Google Gemini generates an SQL query.
-5. SQL executes on the MySQL database.
-6. Results are displayed in the Streamlit interface.
+## How it works
 
----
+```mermaid
+flowchart LR
+    Q[Question] --> P[Prompt]
+    S[Schema and stored values] --> P
+    E[2 closest examples<br/>MiniLM + ChromaDB] --> P
+    P --> G[Gemini]
+    G --> C{SQL check}
+    C -- safe --> D[(Read-only database)]
+    C -- refused --> G
+    D -- error --> G
+    D --> R[Rows and SQL]
+```
 
-# 💼 Applications
+1. **Schema.** The prompt holds the tables, columns and keys. For text columns with 20 or fewer different values it also lists those values, so "extra small" can become `XS` and "Van Heusen" can become `Van Huesen`, which is how the data spells it.
+2. **Examples.** The two worked examples closest in meaning to the question are added, using MiniLM embeddings in ChromaDB.
+3. **Check.** The SQL is parsed and refused unless it is one `SELECT` over allowed tables.
+4. **Retry.** If the check or the database rejects a query, the reason goes back to Gemini. It gets three attempts in total.
+5. **Answer.** The text you see is built from the returned rows. Gemini never states a number.
 
-- Business Intelligence
-- Retail Inventory Management
-- Sales Analytics
-- AI-Powered Database Querying
-- Natural Language Data Exploration
-- SQL Automation
+## What the first version got wrong
 
----
+The [prototype notebook](notebooks/01_first_prototype.ipynb) let the model run its own SQL and then describe the result. Its saved outputs show three kinds of failure:
 
-# 🚀 Future Enhancements
+| Question | What happened | What changed |
+|---|---|---|
+| Nike, extra small, white: how many left? | The query returned nothing, and the model answered "54" | Answers are built from the rows, so an empty result says "No matching data" |
+| How many white Levi's? | The query returned five rows, and the model reported the first one, 74. The total was 224 | Same, and the prompt says to add up units |
+| Value of all small t-shirts? | The model added up prices and ignored stock: 286 instead of 17,468 | A worked example shows `price * stock_quantity` |
 
-- PostgreSQL support
-- SQLite support
-- SQL explanation mode
-- Interactive charts & dashboards
-- Query history
-- Multi-database support
-- Authentication & role-based access
-- Export results to CSV and Excel
+## Safety
 
----
+Model-written SQL is untrusted input, so there are two independent layers.
 
-# 👨‍💻 Author
+**The check** ([sql_guard.py](querypilot/sql_guard.py)) parses the query with sqlglot. It refuses writes, multiple statements, tables outside the allowed list, system variables, and functions it does not recognise, such as `SLEEP` and `LOAD_FILE`. The SQL that runs is rebuilt from the parsed query, so MySQL's executable comments are dropped.
 
-**Sujal Jain**
+**The database connection** is read-only, stops slow queries after 5 seconds, and returns at most 200 rows. The tests send writes straight to this layer, skipping the check, to confirm it holds alone.
 
-B.Tech Computer Science Engineering
+For your own database, also use an account that only has `SELECT`:
 
-The LNM Institute of Information Technology, Jaipur
+```sql
+CREATE USER 'querypilot_reader'@'localhost' IDENTIFIED BY 'choose-a-password';
+GRANT SELECT ON your_database.* TO 'querypilot_reader'@'localhost';
+```
 
-GitHub: https://github.com/jeeninub
+Your questions, the schema, and the listed column values are sent to the Gemini API. Query results are not. On Gemini's free tier, Google may use what you send to improve its products, so set `ALLOWED_TABLES` to keep sensitive tables out of the prompt.
 
----
+## Accuracy benchmark
 
-## ⭐ Support
+[evals/questions.json](evals/questions.json) has 50 questions: 45 with a reference query and 5 that should be refused, such as "How many t-shirts did we sell last month?" when there is no sales data. A test checks that none of them repeats a worked example.
 
-If you found this project useful, consider giving it a **Star ⭐** on GitHub.
+```bash
+python -m evals.run                 # as shipped, with 2 examples
+python -m evals.run --examples 0    # without examples, to see what they add
+```
+
+A question counts as correct when the generated query returns the same rows as the reference query. Column order and extra columns are ignored. API failures are reported separately, and a run with any of them does not produce a score.
+
+No score is published yet. Results are saved to `evals/results/` with every generated query.
+
+## Use your own MySQL database
+
+Set `DATABASE_URL` in `.env`. The other settings are in [.env.example](.env.example).
+
+```env
+DATABASE_URL=mysql+pymysql://querypilot_reader:password@localhost/your_database
+ALLOWED_TABLES=products,orders
+```
+
+Then replace the worked examples in [examples.py](querypilot/examples.py) with a few from your own schema. To load the demo store into an empty MySQL database instead, run `python -m querypilot.demo_data <DATABASE_URL>` with an account that can create tables.
+
+## Tests
+
+```bash
+pip install -r requirements-dev.txt
+pytest
+```
+
+CI runs the suite on SQLite and on MySQL 8.4, plus the Streamlit page and the example search with the real embedding model. None of the tests call Gemini.
+
+## Limits
+
+- Each question stands alone. "And for Nike?" does not remember the previous question.
+- A query can be valid and still misread the question, which is why the SQL is always shown.
+- The whole schema goes into the prompt. That suits a few dozen tables, not hundreds.
+
+## Credits
+
+The two-table t-shirt store and the first prototype follow the AtliQ T-shirts example from the codebasics LangChain tutorial. The demo rows here are generated by [demo_data.py](querypilot/demo_data.py).
+
+Built by Sujal Jain, B.Tech CSE, LNMIIT Jaipur.
