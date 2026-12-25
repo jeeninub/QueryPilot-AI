@@ -35,7 +35,7 @@ def ask(question: str) -> Answer:
 def show(answer: Answer) -> None:
     st.subheader(answer.question, anchor=False)
     if answer.refusal:
-        st.html(page_parts.answer_line("The data cannot answer that.", is_value=False))
+        st.html(page_parts.answer_line("No answer for this one.", is_value=False))
         st.write(answer.refusal)
         return
     if answer.error:

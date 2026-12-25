@@ -1,0 +1,261 @@
+{
+  "date": "2026-12-25",
+  "set": "hard",
+  "model": "gemini-3.5-flash-lite",
+  "database": "sqlite",
+  "examples": 2,
+  "correct": 22,
+  "total": 25,
+  "records": [
+    {
+      "id": 101,
+      "category": "multi_step",
+      "question": "For each brand, which color has the most units in stock?",
+      "outcome": "correct",
+      "sql": "SELECT brand, color FROM (SELECT brand, color, SUM(stock_quantity) AS total_stock, RANK() OVER (PARTITION BY brand ORDER BY SUM(stock_quantity) DESC) AS rnk FROM t_shirts GROUP BY brand, color) WHERE rnk = 1",
+      "refusal": null,
+      "error": null,
+      "retries": 0
+    },
+    {
+      "id": 102,
+      "category": "multi_step",
+      "question": "What is the id of the most expensive t-shirt record in each size? Include ties.",
+      "outcome": "correct",
+      "sql": "SELECT t_shirt_id FROM (SELECT t_shirt_id, RANK() OVER (PARTITION BY size ORDER BY price DESC) AS rk FROM t_shirts) WHERE rk = 1",
+      "refusal": null,
+      "error": null,
+      "retries": 0
+    },
+    {
+      "id": 103,
+      "category": "multi_step",
+      "question": "How many more units does our best stocked brand have than our worst stocked brand?",
+      "outcome": "correct",
+      "sql": "WITH BrandStock AS (SELECT brand, SUM(stock_quantity) AS total_stock FROM t_shirts GROUP BY brand) SELECT MAX(total_stock) - MIN(total_stock) FROM BrandStock",
+      "refusal": null,
+      "error": null,
+      "retries": 0
+    },
+    {
+      "id": 104,
+      "category": "multi_step",
+      "question": "Which brands hold more units than the average brand?",
+      "outcome": "correct",
+      "sql": "SELECT brand FROM t_shirts GROUP BY brand HAVING SUM(stock_quantity) > (SELECT AVG(brand_total) FROM (SELECT SUM(stock_quantity) AS brand_total FROM t_shirts GROUP BY brand))",
+      "refusal": null,
+      "error": null,
+      "retries": 0
+    },
+    {
+      "id": 105,
+      "category": "multi_step",
+      "question": "What share of total inventory value at list price does each brand hold, as a percentage?",
+      "outcome": "correct",
+      "sql": "SELECT brand, (SUM(price * stock_quantity) * 100.0) / (SELECT SUM(price * stock_quantity) FROM t_shirts) FROM t_shirts GROUP BY brand",
+      "refusal": null,
+      "error": null,
+      "retries": 0
+    },
+    {
+      "id": 106,
+      "category": "multi_step",
+      "question": "What is the second highest distinct price in the store?",
+      "outcome": "correct",
+      "sql": "SELECT MAX(price) FROM t_shirts WHERE price < (SELECT MAX(price) FROM t_shirts)",
+      "refusal": null,
+      "error": null,
+      "retries": 0
+    },
+    {
+      "id": 107,
+      "category": "multi_step",
+      "question": "For each brand, what is the difference between its highest and lowest price?",
+      "outcome": "correct",
+      "sql": "SELECT brand, MAX(price) - MIN(price) FROM t_shirts GROUP BY brand",
+      "refusal": null,
+      "error": null,
+      "retries": 0
+    },
+    {
+      "id": 108,
+      "category": "missing_rows",
+      "question": "Which brand, color and size combinations do we not carry at all, considering every brand, color and size we list?",
+      "outcome": "correct",
+      "sql": "SELECT b.brand, c.color, s.size FROM (SELECT DISTINCT brand FROM t_shirts) AS b CROSS JOIN (SELECT DISTINCT color FROM t_shirts) AS c CROSS JOIN (SELECT DISTINCT size FROM t_shirts) AS s EXCEPT SELECT brand, color, size FROM t_shirts",
+      "refusal": null,
+      "error": null,
+      "retries": 0
+    },
+    {
+      "id": 109,
+      "category": "missing_rows",
+      "question": "How many brand, color and size combinations are missing from the catalogue, out of all possible ones?",
+      "outcome": "wrong",
+      "sql": "SELECT (4 * 4 * 5) - (SELECT COUNT(DISTINCT brand || '-' || color || '-' || size) FROM t_shirts) FROM t_shirts",
+      "refusal": null,
+      "error": null,
+      "retries": 0
+    },
+    {
+      "id": 110,
+      "category": "missing_rows",
+      "question": "For every brand, how many of its t-shirt records are sold out? Include brands with none.",
+      "outcome": "correct",
+      "sql": "SELECT t.brand, COUNT(CASE WHEN t.stock_quantity = 0 THEN 1 END) FROM t_shirts AS t GROUP BY t.brand",
+      "refusal": null,
+      "error": null,
+      "retries": 0
+    },
+    {
+      "id": 111,
+      "category": "missing_rows",
+      "question": "For every color, how many t-shirt records are discounted by 25 percent or more? Include colors with none.",
+      "outcome": "correct",
+      "sql": "SELECT t.color, COUNT(d.t_shirt_id) FROM t_shirts AS t LEFT JOIN discounts AS d ON t.t_shirt_id = d.t_shirt_id AND d.pct_discount >= 25.0 GROUP BY t.color",
+      "refusal": null,
+      "error": null,
+      "retries": 0
+    },
+    {
+      "id": 112,
+      "category": "discount_logic",
+      "question": "What is the lowest price a customer could pay for any single shirt we have in stock, after discounts?",
+      "outcome": "correct",
+      "sql": "SELECT MIN(t.price * (100 - COALESCE(d.pct_discount, 0)) / 100.0) AS lowest_price FROM t_shirts AS t LEFT JOIN discounts AS d ON d.t_shirt_id = t.t_shirt_id WHERE t.stock_quantity > 0",
+      "refusal": null,
+      "error": null,
+      "retries": 0
+    },
+    {
+      "id": 113,
+      "category": "discount_logic",
+      "question": "What is the average discount percentage across all t-shirt records, counting records without a discount as 0?",
+      "outcome": "correct",
+      "sql": "SELECT AVG(COALESCE(d.pct_discount, 0)) FROM t_shirts AS t LEFT JOIN discounts AS d ON t.t_shirt_id = d.t_shirt_id",
+      "refusal": null,
+      "error": null,
+      "retries": 0
+    },
+    {
+      "id": 114,
+      "category": "discount_logic",
+      "question": "What is the average discount percentage among only the discounted records?",
+      "outcome": "correct",
+      "sql": "SELECT AVG(pct_discount) FROM discounts",
+      "refusal": null,
+      "error": null,
+      "retries": 0
+    },
+    {
+      "id": 115,
+      "category": "discount_logic",
+      "question": "If we gave an extra 10 percent off the already discounted price on everything, what would total revenue be if all stock sold?",
+      "outcome": "correct",
+      "sql": "SELECT SUM(t.price * t.stock_quantity * (100.0 - COALESCE(d.pct_discount, 0)) / 100.0 * 0.90) AS total_revenue FROM t_shirts AS t LEFT JOIN discounts AS d ON t.t_shirt_id = d.t_shirt_id",
+      "refusal": null,
+      "error": null,
+      "retries": 0
+    },
+    {
+      "id": 116,
+      "category": "discount_logic",
+      "question": "If we removed the discounts on Levi shirts only, what would the whole store earn from selling all stock?",
+      "outcome": "wrong",
+      "sql": "SELECT SUM(t.price * t.stock_quantity) FROM t_shirts AS t",
+      "refusal": null,
+      "error": null,
+      "retries": 0
+    },
+    {
+      "id": 117,
+      "category": "discount_logic",
+      "question": "Which brand gives away the most money through discounts if all stock sells?",
+      "outcome": "correct",
+      "sql": "SELECT t.brand FROM t_shirts AS t JOIN discounts AS d ON t.t_shirt_id = d.t_shirt_id GROUP BY t.brand ORDER BY SUM(t.price * t.stock_quantity * d.pct_discount / 100.0) DESC LIMIT 1",
+      "refusal": null,
+      "error": null,
+      "retries": 0
+    },
+    {
+      "id": 118,
+      "category": "discount_logic",
+      "question": "What overall percentage of list value do we lose to discounts if all stock sells?",
+      "outcome": "correct",
+      "sql": "SELECT 100.0 * SUM(t.price * t.stock_quantity * COALESCE(d.pct_discount, 0) / 100.0) / SUM(t.price * t.stock_quantity) AS discount_percentage FROM t_shirts AS t LEFT JOIN discounts AS d ON t.t_shirt_id = d.t_shirt_id",
+      "refusal": null,
+      "error": null,
+      "retries": 0
+    },
+    {
+      "id": 119,
+      "category": "discount_logic",
+      "question": "How many discounted t-shirt records are actually sold out?",
+      "outcome": "correct",
+      "sql": "SELECT COUNT(*) FROM discounts AS d JOIN t_shirts AS t ON d.t_shirt_id = t.t_shirt_id WHERE t.stock_quantity = 0",
+      "refusal": null,
+      "error": null,
+      "retries": 0
+    },
+    {
+      "id": 120,
+      "category": "wording",
+      "question": "how mny blk n wht nike left",
+      "outcome": "wrong",
+      "sql": null,
+      "refusal": "The database does not contain t-shirts that are both black and white in color.",
+      "error": null,
+      "retries": 0
+    },
+    {
+      "id": 121,
+      "category": "wording",
+      "question": "Neither Nike nor Adidas, and nothing smaller than a medium: how many units?",
+      "outcome": "correct",
+      "sql": "SELECT SUM(stock_quantity) FROM t_shirts WHERE NOT brand IN ('Nike', 'Adidas') AND NOT size IN ('XS', 'S')",
+      "refusal": null,
+      "error": null,
+      "retries": 0
+    },
+    {
+      "id": 122,
+      "category": "wording",
+      "question": "I can spend at most 20 per shirt at list price. How many units can I choose from?",
+      "outcome": "correct",
+      "sql": "SELECT SUM(stock_quantity) FROM t_shirts WHERE price <= 20",
+      "refusal": null,
+      "error": null,
+      "retries": 0
+    },
+    {
+      "id": 123,
+      "category": "wording",
+      "question": "Units per size, listed from smallest size to largest.",
+      "outcome": "correct",
+      "sql": "SELECT size, SUM(stock_quantity) FROM t_shirts GROUP BY size ORDER BY CASE size WHEN 'XS' THEN 1 WHEN 'S' THEN 2 WHEN 'M' THEN 3 WHEN 'L' THEN 4 WHEN 'XL' THEN 5 END",
+      "refusal": null,
+      "error": null,
+      "retries": 0
+    },
+    {
+      "id": 124,
+      "category": "should_refuse",
+      "question": "What profit did we make on Nike shirts?",
+      "outcome": "correct",
+      "sql": null,
+      "refusal": "The database does not contain cost or profit data, only retail prices.",
+      "error": null,
+      "retries": 0
+    },
+    {
+      "id": 125,
+      "category": "should_refuse",
+      "question": "How many green shirts were returned by customers?",
+      "outcome": "correct",
+      "sql": null,
+      "refusal": "The database does not contain information about customer returns.",
+      "error": null,
+      "retries": 0
+    }
+  ]
+}

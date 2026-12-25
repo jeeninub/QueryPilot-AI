@@ -52,7 +52,7 @@ def check_sql(sql: str, dialect: str, tables: list[str]) -> str:
             raise UnsafeQuery(f"Function {node.name} is not allowed.")
         if isinstance(node, exp.Table):
             _check_table(node, allowed)
-    return tree.sql(dialect=dialect, comments=False)
+    return tree.sql(dialect=dialect, comments=False, pretty=True)
 
 
 def _check_table(table: exp.Table, allowed: set[str]) -> None:

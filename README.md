@@ -4,7 +4,14 @@
 
 Ask a SQL database a question in plain English. QueryPilot writes the query with Google Gemini, checks that it is safe, runs it read-only, and shows you the rows along with the SQL.
 
-It works on MySQL and SQLite. A small t-shirt store database is included, so you can try it without setting up a server.
+**Live demo: [querypilot-sujal.streamlit.app](https://querypilot-sujal.streamlit.app)** (a sleeping app takes up to a minute to wake)
+
+![A question, its answer and the SQL that produced it](assets/screenshot.png)
+
+- **Accuracy:** 49/50 on a standard question set and 24/25 on a harder one. [How that was measured, and its limits](#accuracy).
+- **Safety:** every query is parsed and checked, then run on a read-only connection. [Details](#safety).
+- **Databases:** MySQL and SQLite. A small t-shirt store is included, so no server is needed to try it.
+- **Built with:** Python, LangChain, Gemini, ChromaDB, Hugging Face embeddings, sqlglot, SQLAlchemy, Streamlit.
 
 ## Run it
 
@@ -25,7 +32,7 @@ Put your key in `.env`, then:
 streamlit run main.py
 ```
 
-The first question takes longer because the embedding model (about 90 MB) is downloaded once.
+The first start takes longer because the embedding model (about 90 MB) is downloaded once.
 
 Some questions to try:
 
@@ -53,6 +60,17 @@ flowchart LR
 3. **Check.** The SQL is parsed and refused unless it is one `SELECT` over allowed tables.
 4. **Retry.** If the check or the database rejects a query, the reason goes back to Gemini. It gets three attempts in total. If Gemini itself is busy, a second model is asked.
 5. **Answer.** The answer you see is built from the returned rows. Gemini never states a number.
+
+Where to look in the code:
+
+| File | What it does |
+|---|---|
+| [main.py](main.py), [page_parts.py](page_parts.py) | The Streamlit page |
+| [querypilot/pipeline.py](querypilot/pipeline.py) | The main loop: prompt, check, run, retry |
+| [querypilot/sql_guard.py](querypilot/sql_guard.py) | Decides whether a query may run |
+| [querypilot/database.py](querypilot/database.py) | Read-only access and the schema text |
+| [querypilot/retrieval.py](querypilot/retrieval.py), [examples.py](querypilot/examples.py) | Finds the closest worked examples |
+| [evals/](evals) | The 75 benchmark questions, scoring and results |
 
 ## What the first version got wrong
 
@@ -95,6 +113,8 @@ A question counts as correct when the generated query returns the same rows as a
 **What the worked examples add.** With the first version of the prompt, the standard set scored 50/50 with examples and 46/50 without. Two of the four misses were discount mistakes, such as leaving out shirts that have no discount.
 
 **What the hard set found.** It scored 23/25 at first. Both misses were refusals of questions the data could answer, once because the model claimed SQLite has no window functions. The prompt now says to refuse only when data is missing. That fix was made after seeing the hard set, so 24/25 is no longer a blind score.
+
+**A change that did not help.** The one standard miss, "levis stock in extra large?", listed four rows instead of adding them up. A prompt rule asking for a single total was tried, and the hard set fell to 22/25, so the rule was dropped. That run is saved in `rejected-prompt/`.
 
 **How far to trust this.** The questions cover one small database and were written by the same project they test. The scores show the pipeline works here. They do not predict accuracy on a larger schema.
 
