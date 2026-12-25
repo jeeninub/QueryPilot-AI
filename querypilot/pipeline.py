@@ -22,6 +22,8 @@ Rules:
 - Divide by 100.0, not 100, when working with percentages.
 - If the question asks to change data, or the schema has no data that answers it, do not \
 write a query. Reply with "{refusal}" and one short sentence saying why.
+- Never refuse because a query would be complex. {dialect} supports CTEs, subqueries and window \
+functions. Counts, gaps and comparisons that can be worked out from the columns are answerable.
 - Otherwise reply with the SQL only. No explanation.
 
 Schema:
@@ -55,7 +57,7 @@ class QueryPilot:
                 settings.max_rows,
                 settings.timeout_seconds,
             ),
-            llm=gemini(settings.model, settings.google_api_key),
+            llm=gemini(settings.model, settings.google_api_key, settings.fallback_model),
             retrieve=build_retriever(examples),
         )
 

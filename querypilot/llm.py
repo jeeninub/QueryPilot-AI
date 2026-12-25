@@ -5,9 +5,28 @@ from collections.abc import Callable
 LLM = Callable[[list[tuple[str, str]]], str]
 
 
-def gemini(model: str, api_key: str) -> LLM:
+class ModelUnavailable(Exception):
+    """Gemini did not answer: overloaded, out of quota, slow, or a bad key."""
+
+
+def gemini(model: str, api_key: str, fallback: str | None = None) -> LLM:
+    """Ask `model`. If that call fails, ask `fallback` once before giving up."""
     from langchain_core.output_parsers import StrOutputParser
     from langchain_google_genai import ChatGoogleGenerativeAI
 
-    chat = ChatGoogleGenerativeAI(model=model, google_api_key=api_key, max_retries=4, timeout=60)
-    return (chat | StrOutputParser()).invoke
+    def chat(name: str):
+        # Fail fast: a second model answers sooner than a busy one recovers.
+        return ChatGoogleGenerativeAI(model=name, google_api_key=api_key, max_retries=1, timeout=20)
+
+    chain = chat(model)
+    if fallback and fallback != model:
+        chain = chain.with_fallbacks([chat(fallback)])
+    chain = chain | StrOutputParser()
+
+    def ask(messages: list[tuple[str, str]]) -> str:
+        try:
+            return chain.invoke(messages)
+        except Exception as error:
+            raise ModelUnavailable(str(error)) from error
+
+    return ask
