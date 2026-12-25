@@ -7,6 +7,8 @@ import pytest
 pytest.importorskip("langchain_chroma")
 pytest.importorskip("streamlit")
 
+from langchain_core.exceptions import ModelAuthenticationError  # noqa: E402
+from langchain_google_genai import ChatGoogleGenerativeAI  # noqa: E402
 from streamlit.testing.v1 import AppTest  # noqa: E402
 
 from page_parts import answer_line, column_names  # noqa: E402
@@ -97,6 +99,37 @@ def test_page_says_when_the_model_is_busy(monkeypatch):
     page.button[0].click().run()
     assert not page.exception
     assert "try again" in page.error[0].value
+
+
+def test_a_changed_key_is_used_without_a_restart(monkeypatch):
+    keys = []
+
+    def fake_gemini(model, key, fallback):
+        keys.append(key)
+        return lambda messages: "SELECT 1"
+
+    monkeypatch.setattr(pipeline, "build_retriever", lambda k: lambda q: [])
+    monkeypatch.setattr(pipeline, "gemini", fake_gemini)
+    monkeypatch.setenv("GOOGLE_API_KEY", "old")
+    page = AppTest.from_file("../main.py", default_timeout=30).run()
+    page.run()
+    monkeypatch.setenv("GOOGLE_API_KEY", "new")
+    page.run()
+    assert keys == ["old", "new"]
+
+
+def test_a_rejected_key_is_not_called_busy(monkeypatch):
+    def rejected(self, *args, **kwargs):
+        raise ModelAuthenticationError("401")
+
+    monkeypatch.setenv("GOOGLE_API_KEY", "test")
+    monkeypatch.setattr(pipeline, "build_retriever", lambda k: lambda q: [])
+    monkeypatch.setattr(ChatGoogleGenerativeAI, "_generate", rejected)
+    page = AppTest.from_file("../main.py", default_timeout=30).run()
+    page.text_input[0].set_value("How many discounts?")
+    page.button[0].click().run()
+    assert not page.exception
+    assert "rejected the API key" in page.error[0].value
 
 
 def test_page_explains_a_missing_key(monkeypatch):

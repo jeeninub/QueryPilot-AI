@@ -139,6 +139,13 @@ ALLOWED_TABLES=products,orders
 
 Then replace the worked examples in [examples.py](querypilot/examples.py) with a few from your own schema. To load the demo store into an empty MySQL database instead, run `python -m querypilot.demo_data <DATABASE_URL>` with an account that can create tables.
 
+## Put your own copy online
+
+1. Fork this repo and create an app on [Streamlit Community Cloud](https://share.streamlit.io) with `main.py` as the main file and Python 3.12.
+2. In the app's settings, under Secrets, add `GOOGLE_API_KEY = "your key"`. Never commit the key.
+
+To change the key later, replace it in Secrets. The app picks it up without a restart.
+
 ## Tests
 
 ```bash
@@ -150,6 +157,7 @@ CI runs the suite on SQLite and on MySQL 8.4, plus the Streamlit page and the ex
 
 ## Limits
 
+- The live demo shares one free Gemini key, so many questions within a minute can get a "busy" message. Repeated questions are answered from a cache for an hour.
 - Each question stands alone. "And for Nike?" does not remember the previous question.
 - A query can be valid and still misread the question, which is why the SQL is always shown.
 - The whole schema goes into the prompt. That suits a few dozen tables, not hundreds.

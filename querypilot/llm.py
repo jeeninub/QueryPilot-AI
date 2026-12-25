@@ -6,11 +6,16 @@ LLM = Callable[[list[tuple[str, str]]], str]
 
 
 class ModelUnavailable(Exception):
-    """Gemini did not answer: overloaded, out of quota, slow, or a bad key."""
+    """Gemini did not answer: overloaded, out of quota, or slow."""
+
+
+class KeyRejected(ModelUnavailable):
+    """The API key is wrong or was deleted, so trying again will not help."""
 
 
 def gemini(model: str, api_key: str, fallback: str | None = None) -> LLM:
     """Ask `model`. If that call fails, ask `fallback` once before giving up."""
+    from langchain_core.exceptions import ModelAuthenticationError
     from langchain_core.output_parsers import StrOutputParser
     from langchain_google_genai import ChatGoogleGenerativeAI
 
@@ -26,6 +31,8 @@ def gemini(model: str, api_key: str, fallback: str | None = None) -> LLM:
     def ask(messages: list[tuple[str, str]]) -> str:
         try:
             return chain.invoke(messages)
+        except ModelAuthenticationError as error:
+            raise KeyRejected(str(error)) from error
         except Exception as error:
             raise ModelUnavailable(str(error)) from error
 

@@ -2,8 +2,8 @@ import pandas as pd
 import streamlit as st
 
 import page_parts
-from querypilot.config import load_settings
-from querypilot.llm import ModelUnavailable
+from querypilot.config import Settings, load_settings
+from querypilot.llm import KeyRejected, ModelUnavailable
 from querypilot.pipeline import Answer, QueryPilot, describe
 
 EXAMPLE_QUESTIONS = [
@@ -22,14 +22,15 @@ st.set_page_config(
 
 
 @st.cache_resource(show_spinner="Starting up. The first visit takes up to a minute.")
-def load_pilot() -> QueryPilot:
-    return QueryPilot.from_settings(load_settings())
+def load_pilot(settings: Settings) -> QueryPilot:
+    """Built once per settings, so a new API key takes effect without a restart."""
+    return QueryPilot.from_settings(settings)
 
 
 @st.cache_data(ttl=3600, max_entries=500, show_spinner=False)
 def ask(question: str) -> Answer:
     """Cached, so a repeated question does not use up the shared Gemini quota."""
-    return load_pilot().ask(question)
+    return load_pilot(load_settings()).ask(question)
 
 
 def show(answer: Answer) -> None:
@@ -92,7 +93,7 @@ st.write(
 )
 
 try:
-    pilot = load_pilot()
+    pilot = load_pilot(load_settings())
 except ValueError as error:
     st.error(f"{error} See the setup steps in the README.")
     st.stop()
@@ -115,6 +116,8 @@ if question:
     with st.spinner("Writing and checking the query..."):
         try:
             answer = ask(question)
+        except KeyRejected:
+            st.error("Gemini rejected the API key, so the demo needs a new one from its owner.")
         except ModelUnavailable:
             st.error("Gemini is busy or out of free quota. Please try again in a minute.")
         else:
