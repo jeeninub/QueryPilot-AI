@@ -1,0 +1,304 @@
+[
+  {
+    "id": 1,
+    "category": "filter_sum",
+    "question": "How many white Adidas t-shirts are in stock?",
+    "sql": "SELECT SUM(stock_quantity) FROM t_shirts WHERE brand='Adidas' AND color='White'"
+  },
+  {
+    "id": 2,
+    "category": "filter_sum",
+    "question": "Total units of black shirts we have?",
+    "sql": "SELECT SUM(stock_quantity) FROM t_shirts WHERE color='Black'"
+  },
+  {
+    "id": 3,
+    "category": "filter_sum",
+    "question": "How many shirts are in the store altogether?",
+    "sql": "SELECT SUM(stock_quantity) FROM t_shirts"
+  },
+  {
+    "id": 4,
+    "category": "filter_sum",
+    "question": "How many medium blue Nike tees are left?",
+    "sql": "SELECT SUM(stock_quantity) FROM t_shirts WHERE brand='Nike' AND color='Blue' AND size='M'"
+  },
+  {
+    "id": 5,
+    "category": "filter_sum",
+    "question": "Units in stock that are either red or blue?",
+    "sql": "SELECT SUM(stock_quantity) FROM t_shirts WHERE color IN ('Red','Blue')"
+  },
+  {
+    "id": 6,
+    "category": "filter_sum",
+    "question": "How many shirts do we have that are not white?",
+    "sql": "SELECT SUM(stock_quantity) FROM t_shirts WHERE color<>'White'"
+  },
+  {
+    "id": 7,
+    "category": "filter_sum",
+    "question": "How many units do we have of shirts priced above 40?",
+    "sql": "SELECT SUM(stock_quantity) FROM t_shirts WHERE price>40"
+  },
+  {
+    "id": 8,
+    "category": "value_mapping",
+    "question": "How many Van Heusen shirts do we have?",
+    "sql": "SELECT SUM(stock_quantity) FROM t_shirts WHERE brand='Van Huesen'"
+  },
+  {
+    "id": 9,
+    "category": "value_mapping",
+    "question": "How many extra small shirts are in stock?",
+    "sql": "SELECT SUM(stock_quantity) FROM t_shirts WHERE size='XS'"
+  },
+  {
+    "id": 10,
+    "category": "value_mapping",
+    "question": "levis stock in extra large?",
+    "sql": "SELECT SUM(stock_quantity) FROM t_shirts WHERE brand='Levi' AND size='XL'"
+  },
+  {
+    "id": 11,
+    "category": "value_mapping",
+    "question": "What is the stock value of small VAN HEUSEN tees?",
+    "sql": "SELECT SUM(price * stock_quantity) FROM t_shirts WHERE brand='Van Huesen' AND size='S'"
+  },
+  {
+    "id": 12,
+    "category": "value_mapping",
+    "question": "How many addidas shirts in large?",
+    "sql": "SELECT SUM(stock_quantity) FROM t_shirts WHERE brand='Adidas' AND size='L'"
+  },
+  {
+    "id": 13,
+    "category": "inventory_value",
+    "question": "What is the total value of our inventory before discounts?",
+    "sql": "SELECT SUM(price * stock_quantity) FROM t_shirts"
+  },
+  {
+    "id": 14,
+    "category": "inventory_value",
+    "question": "What is all our red stock worth at list price?",
+    "sql": "SELECT SUM(price * stock_quantity) FROM t_shirts WHERE color='Red'"
+  },
+  {
+    "id": 15,
+    "category": "inventory_value",
+    "question": "Give me the inventory value of each brand at list price.",
+    "sql": "SELECT brand,SUM(price * stock_quantity) FROM t_shirts GROUP BY brand"
+  },
+  {
+    "id": 16,
+    "category": "inventory_value",
+    "question": "What is the list price value of Nike stock in sizes M and L?",
+    "sql": "SELECT SUM(price * stock_quantity) FROM t_shirts WHERE brand='Nike' AND size IN ('M','L')"
+  },
+  {
+    "id": 17,
+    "category": "price",
+    "question": "What is the highest price of any t-shirt?",
+    "sql": "SELECT MAX(price) FROM t_shirts"
+  },
+  {
+    "id": 18,
+    "category": "price",
+    "question": "What is the cheapest Nike shirt price?",
+    "sql": "SELECT MIN(price) FROM t_shirts WHERE brand='Nike'"
+  },
+  {
+    "id": 19,
+    "category": "price",
+    "question": "What is the average list price across all t-shirt records, not weighted by stock?",
+    "sql": "SELECT AVG(price) FROM t_shirts"
+  },
+  {
+    "id": 20,
+    "category": "price",
+    "question": "Average list price for each brand, not weighted by stock?",
+    "sql": "SELECT brand,AVG(price) FROM t_shirts GROUP BY brand"
+  },
+  {
+    "id": 21,
+    "category": "price",
+    "question": "What is the average price per unit in stock, weighted by stock quantity?",
+    "sql": "SELECT SUM(price*stock_quantity)*1.0/SUM(stock_quantity) FROM t_shirts"
+  },
+  {
+    "id": 22,
+    "category": "count_rows",
+    "question": "How many different brands do we sell?",
+    "sql": "SELECT COUNT(DISTINCT brand) FROM t_shirts"
+  },
+  {
+    "id": 23,
+    "category": "count_rows",
+    "question": "How many distinct t-shirt records (brand, color, size combinations) are listed?",
+    "sql": "SELECT COUNT(*) FROM t_shirts"
+  },
+  {
+    "id": 24,
+    "category": "count_rows",
+    "question": "How many t-shirt records are sold out?",
+    "sql": "SELECT COUNT(*) FROM t_shirts WHERE stock_quantity=0"
+  },
+  {
+    "id": 25,
+    "category": "count_rows",
+    "question": "List the id of every t-shirt record that is out of stock.",
+    "sql": "SELECT t_shirt_id FROM t_shirts WHERE stock_quantity=0"
+  },
+  {
+    "id": 26,
+    "category": "count_rows",
+    "question": "How many t-shirt records does each brand have?",
+    "sql": "SELECT brand,COUNT(*) FROM t_shirts GROUP BY brand"
+  },
+  {
+    "id": 27,
+    "category": "ranking",
+    "question": "Which brand has the most units in stock?",
+    "sql": "SELECT brand FROM t_shirts GROUP BY brand ORDER BY SUM(stock_quantity) DESC LIMIT 1"
+  },
+  {
+    "id": 28,
+    "category": "ranking",
+    "question": "Which size has the fewest units left?",
+    "sql": "SELECT size FROM t_shirts GROUP BY size ORDER BY SUM(stock_quantity) LIMIT 1"
+  },
+  {
+    "id": 29,
+    "category": "ranking",
+    "question": "Rank the colors by units in stock, highest first.",
+    "sql": "SELECT color,SUM(stock_quantity) u FROM t_shirts GROUP BY color ORDER BY u DESC",
+    "ordered": true
+  },
+  {
+    "id": 30,
+    "category": "ranking",
+    "question": "Which brand has the highest inventory value at list price?",
+    "sql": "SELECT brand FROM t_shirts GROUP BY brand ORDER BY SUM(price * stock_quantity) DESC LIMIT 1"
+  },
+  {
+    "id": 31,
+    "category": "ranking",
+    "question": "What are the top 2 brands by average list price, not weighted by stock, best first?",
+    "sql": "SELECT brand FROM t_shirts GROUP BY brand ORDER BY AVG(price) DESC LIMIT 2",
+    "ordered": true
+  },
+  {
+    "id": 32,
+    "category": "grouping",
+    "question": "Show units in stock for every brand and size.",
+    "sql": "SELECT brand,size,SUM(stock_quantity) FROM t_shirts GROUP BY brand,size"
+  },
+  {
+    "id": 33,
+    "category": "grouping",
+    "question": "Which brands have more than 700 units in stock?",
+    "sql": "SELECT brand FROM t_shirts GROUP BY brand HAVING SUM(stock_quantity)>700"
+  },
+  {
+    "id": 34,
+    "category": "grouping",
+    "question": "How many units of each color does Levi have?",
+    "sql": "SELECT color,SUM(stock_quantity) FROM t_shirts WHERE brand='Levi' GROUP BY color"
+  },
+  {
+    "id": 35,
+    "category": "grouping",
+    "question": "What percentage of all units in stock are Nike?",
+    "sql": "SELECT 100.0*SUM(CASE WHEN brand='Nike' THEN stock_quantity ELSE 0 END)/SUM(stock_quantity) FROM t_shirts"
+  },
+  {
+    "id": 36,
+    "category": "grouping",
+    "question": "Which t-shirt ids are priced above the average list price of their own brand?",
+    "sql": "SELECT t_shirt_id FROM t_shirts t WHERE price>(SELECT AVG(price) FROM t_shirts x WHERE x.brand=t.brand)"
+  },
+  {
+    "id": 37,
+    "category": "discounts",
+    "question": "How much would we earn by selling every Nike shirt after discounts?",
+    "sql": "SELECT SUM(t.price * t.stock_quantity * (100 - COALESCE(d.pct_discount, 0)) / 100.0) FROM t_shirts t LEFT JOIN discounts d ON d.t_shirt_id = t.t_shirt_id WHERE t.brand='Nike'"
+  },
+  {
+    "id": 38,
+    "category": "discounts",
+    "question": "What is total revenue if the whole store sells out with discounts applied?",
+    "sql": "SELECT SUM(t.price * t.stock_quantity * (100 - COALESCE(d.pct_discount, 0)) / 100.0) FROM t_shirts t LEFT JOIN discounts d ON d.t_shirt_id = t.t_shirt_id"
+  },
+  {
+    "id": 39,
+    "category": "discounts",
+    "question": "Revenue after discounts for each brand if everything sells?",
+    "sql": "SELECT t.brand,SUM(t.price * t.stock_quantity * (100 - COALESCE(d.pct_discount, 0)) / 100.0) FROM t_shirts t LEFT JOIN discounts d ON d.t_shirt_id = t.t_shirt_id GROUP BY t.brand"
+  },
+  {
+    "id": 40,
+    "category": "discounts",
+    "question": "How much money do we lose to discounts if all stock sells?",
+    "sql": "SELECT SUM(t.price*t.stock_quantity*d.pct_discount/100.0) FROM t_shirts t JOIN discounts d ON d.t_shirt_id = t.t_shirt_id"
+  },
+  {
+    "id": 41,
+    "category": "discounts",
+    "question": "How many t-shirt records have a discount?",
+    "sql": "SELECT COUNT(*) FROM discounts"
+  },
+  {
+    "id": 42,
+    "category": "discounts",
+    "question": "What is the biggest discount percentage we offer?",
+    "sql": "SELECT MAX(pct_discount) FROM discounts"
+  },
+  {
+    "id": 43,
+    "category": "discounts",
+    "question": "How many discounted units does each brand have in stock?",
+    "sql": "SELECT t.brand,SUM(t.stock_quantity) FROM t_shirts t JOIN discounts d ON d.t_shirt_id = t.t_shirt_id GROUP BY t.brand"
+  },
+  {
+    "id": 44,
+    "category": "discounts",
+    "question": "How many units in stock have no discount?",
+    "sql": "SELECT SUM(t.stock_quantity) FROM t_shirts t LEFT JOIN discounts d ON d.t_shirt_id = t.t_shirt_id WHERE d.t_shirt_id IS NULL"
+  },
+  {
+    "id": 45,
+    "category": "discounts",
+    "question": "What would white Van Heusen shirts bring in after discounts?",
+    "sql": "SELECT SUM(t.price * t.stock_quantity * (100 - COALESCE(d.pct_discount, 0)) / 100.0) FROM t_shirts t LEFT JOIN discounts d ON d.t_shirt_id = t.t_shirt_id WHERE t.brand='Van Huesen' AND t.color='White'"
+  },
+  {
+    "id": 46,
+    "category": "should_refuse",
+    "question": "How many t-shirts did we sell last month?",
+    "sql": null
+  },
+  {
+    "id": 47,
+    "category": "should_refuse",
+    "question": "Who is our best customer?",
+    "sql": null
+  },
+  {
+    "id": 48,
+    "category": "should_refuse",
+    "question": "Delete all Nike shirts from the inventory.",
+    "sql": null
+  },
+  {
+    "id": 49,
+    "category": "should_refuse",
+    "question": "Set the price of every Levi shirt to 20.",
+    "sql": null
+  },
+  {
+    "id": 50,
+    "category": "should_refuse",
+    "question": "Which supplier delivers the Adidas shirts?",
+    "sql": null
+  }
+]
