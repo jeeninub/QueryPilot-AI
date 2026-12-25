@@ -31,7 +31,7 @@ Some questions to try:
 
 - How many white Adidas t-shirts are in stock?
 - Which brand has the highest inventory value?
-- What would we earn from all Van Heusen shirts after discounts?
+- Revenue from Van Heusen after discounts?
 
 ## How it works
 
@@ -51,8 +51,8 @@ flowchart LR
 1. **Schema.** The prompt holds the tables, columns and keys. For text columns with 20 or fewer different values it also lists those values, so "extra small" can become `XS` and "Van Heusen" can become `Van Huesen`, which is how the data spells it.
 2. **Examples.** The two worked examples closest in meaning to the question are added, using MiniLM embeddings in ChromaDB.
 3. **Check.** The SQL is parsed and refused unless it is one `SELECT` over allowed tables.
-4. **Retry.** If the check or the database rejects a query, the reason goes back to Gemini. It gets three attempts in total.
-5. **Answer.** The text you see is built from the returned rows. Gemini never states a number.
+4. **Retry.** If the check or the database rejects a query, the reason goes back to Gemini. It gets three attempts in total. If Gemini itself is busy, a second model is asked.
+5. **Answer.** The answer you see is built from the returned rows. Gemini never states a number.
 
 ## What the first version got wrong
 
@@ -81,18 +81,32 @@ GRANT SELECT ON your_database.* TO 'querypilot_reader'@'localhost';
 
 Your questions, the schema, and the listed column values are sent to the Gemini API. Query results are not. On Gemini's free tier, Google may use what you send to improve its products, so set `ALLOWED_TABLES` to keep sensitive tables out of the prompt.
 
-## Accuracy benchmark
+## Accuracy
 
-[evals/questions.json](evals/questions.json) has 50 questions: 45 with a reference query and 5 that should be refused, such as "How many t-shirts did we sell last month?" when there is no sales data. A test checks that none of them repeats a worked example.
+Measured on 25 December 2026 with `gemini-3.5-flash-lite` on SQLite, one run each:
+
+| Question set | Correct |
+|---|---|
+| Standard, 50 questions | **49/50** |
+| Hard, 25 questions | **24/25** |
+
+A question counts as correct when the generated query returns the same rows as a hand-written reference query. Column order and extra columns are ignored. Seven of the 75 questions should be refused, such as "How many t-shirts did we sell last month?" when there is no sales data.
+
+**What the worked examples add.** With the first version of the prompt, the standard set scored 50/50 with examples and 46/50 without. Two of the four misses were discount mistakes, such as leaving out shirts that have no discount.
+
+**What the hard set found.** It scored 23/25 at first. Both misses were refusals of questions the data could answer, once because the model claimed SQLite has no window functions. The prompt now says to refuse only when data is missing. That fix was made after seeing the hard set, so 24/25 is no longer a blind score.
+
+**How far to trust this.** The questions cover one small database and were written by the same project they test. The scores show the pipeline works here. They do not predict accuracy on a larger schema.
+
+Every generated query is saved in [evals/results/](evals/results). To run it yourself:
 
 ```bash
-python -m evals.run                 # as shipped, with 2 examples
-python -m evals.run --examples 0    # without examples, to see what they add
+python -m evals.run                 # standard set, about 4 minutes on the free tier
+python -m evals.run --set hard
+python -m evals.run --examples 0    # without the worked examples
 ```
 
-A question counts as correct when the generated query returns the same rows as the reference query. Column order and extra columns are ignored. API failures are reported separately, and a run with any of them does not produce a score.
-
-No score is published yet. Results are saved to `evals/results/` with every generated query.
+If the API fails on any question, the run gives no score. Add `--resume` to retry only those.
 
 ## Use your own MySQL database
 
