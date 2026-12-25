@@ -9,7 +9,7 @@ from querypilot.examples import EXAMPLES
 from querypilot.pipeline import QueryPilot
 from querypilot.sql_guard import check_sql
 
-QUESTIONS = load_questions()
+QUESTIONS = load_questions("standard") + load_questions("hard")
 
 
 @pytest.mark.parametrize("example", EXAMPLES, ids=lambda e: e["question"][:40])
@@ -39,7 +39,7 @@ def test_benchmark_does_not_repeat_the_examples():
 def test_reference_queries_score_full_marks(db):
     by_question = {q["question"]: q["sql"] or "CANNOT_ANSWER: no data" for q in QUESTIONS}
     qp = QueryPilot(db, lambda messages: by_question[messages[-1][1]], retrieve=lambda q: [])
-    assert [grade(qp, q)["outcome"] for q in QUESTIONS] == ["correct"] * 50
+    assert [grade(qp, q)["outcome"] for q in QUESTIONS] == ["correct"] * 75
 
 
 def test_api_failure_is_not_scored_as_wrong(db):

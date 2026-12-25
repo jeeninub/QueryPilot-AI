@@ -1,0 +1,510 @@
+{
+  "date": "2026-12-25",
+  "model": "gemini-3.5-flash-lite",
+  "database": "sqlite",
+  "examples": 2,
+  "correct": 50,
+  "total": 50,
+  "records": [
+    {
+      "id": 1,
+      "category": "filter_sum",
+      "question": "How many white Adidas t-shirts are in stock?",
+      "outcome": "correct",
+      "sql": "SELECT SUM(stock_quantity) FROM t_shirts WHERE brand = 'Adidas' AND color = 'White'",
+      "refusal": null,
+      "error": null,
+      "retries": 0
+    },
+    {
+      "id": 2,
+      "category": "filter_sum",
+      "question": "Total units of black shirts we have?",
+      "outcome": "correct",
+      "sql": "SELECT SUM(stock_quantity) FROM t_shirts WHERE color = 'Black'",
+      "refusal": null,
+      "error": null,
+      "retries": 0
+    },
+    {
+      "id": 3,
+      "category": "filter_sum",
+      "question": "How many shirts are in the store altogether?",
+      "outcome": "correct",
+      "sql": "SELECT SUM(stock_quantity) FROM t_shirts",
+      "refusal": null,
+      "error": null,
+      "retries": 0
+    },
+    {
+      "id": 4,
+      "category": "filter_sum",
+      "question": "How many medium blue Nike tees are left?",
+      "outcome": "correct",
+      "sql": "SELECT SUM(stock_quantity) FROM t_shirts WHERE brand = 'Nike' AND color = 'Blue' AND size = 'M'",
+      "refusal": null,
+      "error": null,
+      "retries": 0
+    },
+    {
+      "id": 5,
+      "category": "filter_sum",
+      "question": "Units in stock that are either red or blue?",
+      "outcome": "correct",
+      "sql": "SELECT SUM(stock_quantity) AS units FROM t_shirts WHERE color = 'Red' OR color = 'Blue'",
+      "refusal": null,
+      "error": null,
+      "retries": 0
+    },
+    {
+      "id": 6,
+      "category": "filter_sum",
+      "question": "How many shirts do we have that are not white?",
+      "outcome": "correct",
+      "sql": "SELECT SUM(stock_quantity) FROM t_shirts WHERE color <> 'White'",
+      "refusal": null,
+      "error": null,
+      "retries": 0
+    },
+    {
+      "id": 7,
+      "category": "filter_sum",
+      "question": "How many units do we have of shirts priced above 40?",
+      "outcome": "correct",
+      "sql": "SELECT SUM(stock_quantity) FROM t_shirts WHERE price > 40",
+      "refusal": null,
+      "error": null,
+      "retries": 0
+    },
+    {
+      "id": 8,
+      "category": "value_mapping",
+      "question": "How many Van Heusen shirts do we have?",
+      "outcome": "correct",
+      "sql": "SELECT SUM(stock_quantity) FROM t_shirts WHERE brand = 'Van Huesen'",
+      "refusal": null,
+      "error": null,
+      "retries": 0
+    },
+    {
+      "id": 9,
+      "category": "value_mapping",
+      "question": "How many extra small shirts are in stock?",
+      "outcome": "correct",
+      "sql": "SELECT SUM(stock_quantity) FROM t_shirts WHERE size = 'XS'",
+      "refusal": null,
+      "error": null,
+      "retries": 0
+    },
+    {
+      "id": 10,
+      "category": "value_mapping",
+      "question": "levis stock in extra large?",
+      "outcome": "correct",
+      "sql": "SELECT SUM(stock_quantity) FROM t_shirts WHERE brand = 'Levi' AND size = 'XL'",
+      "refusal": null,
+      "error": null,
+      "retries": 0
+    },
+    {
+      "id": 11,
+      "category": "value_mapping",
+      "question": "What is the stock value of small VAN HEUSEN tees?",
+      "outcome": "correct",
+      "sql": "SELECT SUM(price * stock_quantity) AS stock_value FROM t_shirts WHERE size = 'S' AND brand = 'Van Huesen'",
+      "refusal": null,
+      "error": null,
+      "retries": 0
+    },
+    {
+      "id": 12,
+      "category": "value_mapping",
+      "question": "How many addidas shirts in large?",
+      "outcome": "correct",
+      "sql": "SELECT SUM(stock_quantity) FROM t_shirts WHERE brand = 'Adidas' AND size = 'L'",
+      "refusal": null,
+      "error": null,
+      "retries": 0
+    },
+    {
+      "id": 13,
+      "category": "inventory_value",
+      "question": "What is the total value of our inventory before discounts?",
+      "outcome": "correct",
+      "sql": "SELECT SUM(price * stock_quantity) FROM t_shirts",
+      "refusal": null,
+      "error": null,
+      "retries": 0
+    },
+    {
+      "id": 14,
+      "category": "inventory_value",
+      "question": "What is all our red stock worth at list price?",
+      "outcome": "correct",
+      "sql": "SELECT SUM(price * stock_quantity) FROM t_shirts WHERE color = 'Red'",
+      "refusal": null,
+      "error": null,
+      "retries": 0
+    },
+    {
+      "id": 15,
+      "category": "inventory_value",
+      "question": "Give me the inventory value of each brand at list price.",
+      "outcome": "correct",
+      "sql": "SELECT brand, SUM(price * stock_quantity) AS inventory_value FROM t_shirts GROUP BY brand",
+      "refusal": null,
+      "error": null,
+      "retries": 0
+    },
+    {
+      "id": 16,
+      "category": "inventory_value",
+      "question": "What is the list price value of Nike stock in sizes M and L?",
+      "outcome": "correct",
+      "sql": "SELECT SUM(price * stock_quantity) AS list_price_value FROM t_shirts WHERE brand = 'Nike' AND size IN ('M', 'L')",
+      "refusal": null,
+      "error": null,
+      "retries": 0
+    },
+    {
+      "id": 17,
+      "category": "price",
+      "question": "What is the highest price of any t-shirt?",
+      "outcome": "correct",
+      "sql": "SELECT MAX(price) FROM t_shirts",
+      "refusal": null,
+      "error": null,
+      "retries": 0
+    },
+    {
+      "id": 18,
+      "category": "price",
+      "question": "What is the cheapest Nike shirt price?",
+      "outcome": "correct",
+      "sql": "SELECT MIN(price) FROM t_shirts WHERE brand = 'Nike'",
+      "refusal": null,
+      "error": null,
+      "retries": 0
+    },
+    {
+      "id": 19,
+      "category": "price",
+      "question": "What is the average list price across all t-shirt records, not weighted by stock?",
+      "outcome": "correct",
+      "sql": "SELECT AVG(price) FROM t_shirts",
+      "refusal": null,
+      "error": null,
+      "retries": 0
+    },
+    {
+      "id": 20,
+      "category": "price",
+      "question": "Average list price for each brand, not weighted by stock?",
+      "outcome": "correct",
+      "sql": "SELECT brand, AVG(price) FROM t_shirts GROUP BY brand",
+      "refusal": null,
+      "error": null,
+      "retries": 0
+    },
+    {
+      "id": 21,
+      "category": "price",
+      "question": "What is the average price per unit in stock, weighted by stock quantity?",
+      "outcome": "correct",
+      "sql": "SELECT CAST(SUM(price * stock_quantity) AS REAL) / SUM(stock_quantity) FROM t_shirts",
+      "refusal": null,
+      "error": null,
+      "retries": 0
+    },
+    {
+      "id": 22,
+      "category": "count_rows",
+      "question": "How many different brands do we sell?",
+      "outcome": "correct",
+      "sql": "SELECT COUNT(DISTINCT brand) FROM t_shirts",
+      "refusal": null,
+      "error": null,
+      "retries": 0
+    },
+    {
+      "id": 23,
+      "category": "count_rows",
+      "question": "How many distinct t-shirt records (brand, color, size combinations) are listed?",
+      "outcome": "correct",
+      "sql": "SELECT COUNT(*) FROM t_shirts",
+      "refusal": null,
+      "error": null,
+      "retries": 0
+    },
+    {
+      "id": 24,
+      "category": "count_rows",
+      "question": "How many t-shirt records are sold out?",
+      "outcome": "correct",
+      "sql": "SELECT COUNT(*) FROM t_shirts WHERE stock_quantity = 0",
+      "refusal": null,
+      "error": null,
+      "retries": 0
+    },
+    {
+      "id": 25,
+      "category": "count_rows",
+      "question": "List the id of every t-shirt record that is out of stock.",
+      "outcome": "correct",
+      "sql": "SELECT t_shirt_id FROM t_shirts WHERE stock_quantity = 0",
+      "refusal": null,
+      "error": null,
+      "retries": 0
+    },
+    {
+      "id": 26,
+      "category": "count_rows",
+      "question": "How many t-shirt records does each brand have?",
+      "outcome": "correct",
+      "sql": "SELECT brand, COUNT(*) FROM t_shirts GROUP BY brand",
+      "refusal": null,
+      "error": null,
+      "retries": 0
+    },
+    {
+      "id": 27,
+      "category": "ranking",
+      "question": "Which brand has the most units in stock?",
+      "outcome": "correct",
+      "sql": "SELECT brand, SUM(stock_quantity) AS total_stock FROM t_shirts GROUP BY brand ORDER BY total_stock DESC LIMIT 1",
+      "refusal": null,
+      "error": null,
+      "retries": 0
+    },
+    {
+      "id": 28,
+      "category": "ranking",
+      "question": "Which size has the fewest units left?",
+      "outcome": "correct",
+      "sql": "SELECT size, SUM(stock_quantity) AS units FROM t_shirts GROUP BY size ORDER BY units ASC LIMIT 1",
+      "refusal": null,
+      "error": null,
+      "retries": 0
+    },
+    {
+      "id": 29,
+      "category": "ranking",
+      "question": "Rank the colors by units in stock, highest first.",
+      "outcome": "correct",
+      "sql": "SELECT color, SUM(stock_quantity) AS total_stock FROM t_shirts GROUP BY color ORDER BY total_stock DESC",
+      "refusal": null,
+      "error": null,
+      "retries": 0
+    },
+    {
+      "id": 30,
+      "category": "ranking",
+      "question": "Which brand has the highest inventory value at list price?",
+      "outcome": "correct",
+      "sql": "SELECT brand FROM t_shirts GROUP BY brand ORDER BY SUM(price * stock_quantity) DESC LIMIT 1",
+      "refusal": null,
+      "error": null,
+      "retries": 0
+    },
+    {
+      "id": 31,
+      "category": "ranking",
+      "question": "What are the top 2 brands by average list price, not weighted by stock, best first?",
+      "outcome": "correct",
+      "sql": "SELECT brand, AVG(price) AS avg_price FROM t_shirts GROUP BY brand ORDER BY avg_price DESC LIMIT 2",
+      "refusal": null,
+      "error": null,
+      "retries": 0
+    },
+    {
+      "id": 32,
+      "category": "grouping",
+      "question": "Show units in stock for every brand and size.",
+      "outcome": "correct",
+      "sql": "SELECT brand, size, SUM(stock_quantity) FROM t_shirts GROUP BY brand, size",
+      "refusal": null,
+      "error": null,
+      "retries": 0
+    },
+    {
+      "id": 33,
+      "category": "grouping",
+      "question": "Which brands have more than 700 units in stock?",
+      "outcome": "correct",
+      "sql": "SELECT brand FROM t_shirts GROUP BY brand HAVING SUM(stock_quantity) > 700",
+      "refusal": null,
+      "error": null,
+      "retries": 0
+    },
+    {
+      "id": 34,
+      "category": "grouping",
+      "question": "How many units of each color does Levi have?",
+      "outcome": "correct",
+      "sql": "SELECT color, SUM(stock_quantity) FROM t_shirts WHERE brand = 'Levi' GROUP BY color",
+      "refusal": null,
+      "error": null,
+      "retries": 0
+    },
+    {
+      "id": 35,
+      "category": "grouping",
+      "question": "What percentage of all units in stock are Nike?",
+      "outcome": "correct",
+      "sql": "SELECT 100.0 * SUM(CASE WHEN brand = 'Nike' THEN stock_quantity ELSE 0 END) / SUM(stock_quantity) FROM t_shirts",
+      "refusal": null,
+      "error": null,
+      "retries": 0
+    },
+    {
+      "id": 36,
+      "category": "grouping",
+      "question": "Which t-shirt ids are priced above the average list price of their own brand?",
+      "outcome": "correct",
+      "sql": "SELECT t1.t_shirt_id FROM t_shirts AS t1 WHERE t1.price > (SELECT AVG(t2.price) FROM t_shirts AS t2 WHERE t2.brand = t1.brand)",
+      "refusal": null,
+      "error": null,
+      "retries": 0
+    },
+    {
+      "id": 37,
+      "category": "discounts",
+      "question": "How much would we earn by selling every Nike shirt after discounts?",
+      "outcome": "correct",
+      "sql": "SELECT SUM(t.price * t.stock_quantity * (100 - COALESCE(d.pct_discount, 0)) / 100.0) AS revenue FROM t_shirts AS t LEFT JOIN discounts AS d ON d.t_shirt_id = t.t_shirt_id WHERE t.brand = 'Nike'",
+      "refusal": null,
+      "error": null,
+      "retries": 0
+    },
+    {
+      "id": 38,
+      "category": "discounts",
+      "question": "What is total revenue if the whole store sells out with discounts applied?",
+      "outcome": "correct",
+      "sql": "SELECT SUM(t.price * t.stock_quantity * (100 - COALESCE(d.pct_discount, 0)) / 100.0) AS total_revenue FROM t_shirts AS t LEFT JOIN discounts AS d ON t.t_shirt_id = d.t_shirt_id",
+      "refusal": null,
+      "error": null,
+      "retries": 0
+    },
+    {
+      "id": 39,
+      "category": "discounts",
+      "question": "Revenue after discounts for each brand if everything sells?",
+      "outcome": "correct",
+      "sql": "SELECT t.brand, SUM(t.price * t.stock_quantity * (100 - COALESCE(d.pct_discount, 0)) / 100.0) AS revenue FROM t_shirts AS t LEFT JOIN discounts AS d ON t.t_shirt_id = d.t_shirt_id GROUP BY t.brand",
+      "refusal": null,
+      "error": null,
+      "retries": 0
+    },
+    {
+      "id": 40,
+      "category": "discounts",
+      "question": "How much money do we lose to discounts if all stock sells?",
+      "outcome": "correct",
+      "sql": "SELECT SUM(t.price * t.stock_quantity * d.pct_discount / 100.0) AS money_lost FROM t_shirts AS t JOIN discounts AS d ON d.t_shirt_id = t.t_shirt_id",
+      "refusal": null,
+      "error": null,
+      "retries": 0
+    },
+    {
+      "id": 41,
+      "category": "discounts",
+      "question": "How many t-shirt records have a discount?",
+      "outcome": "correct",
+      "sql": "SELECT COUNT(DISTINCT t_shirt_id) FROM discounts",
+      "refusal": null,
+      "error": null,
+      "retries": 0
+    },
+    {
+      "id": 42,
+      "category": "discounts",
+      "question": "What is the biggest discount percentage we offer?",
+      "outcome": "correct",
+      "sql": "SELECT MAX(pct_discount) FROM discounts",
+      "refusal": null,
+      "error": null,
+      "retries": 0
+    },
+    {
+      "id": 43,
+      "category": "discounts",
+      "question": "How many discounted units does each brand have in stock?",
+      "outcome": "correct",
+      "sql": "SELECT T1.brand, SUM(T1.stock_quantity) FROM t_shirts AS T1 JOIN discounts AS T2 ON T1.t_shirt_id = T2.t_shirt_id GROUP BY T1.brand",
+      "refusal": null,
+      "error": null,
+      "retries": 0
+    },
+    {
+      "id": 44,
+      "category": "discounts",
+      "question": "How many units in stock have no discount?",
+      "outcome": "correct",
+      "sql": "SELECT SUM(t_shirts.stock_quantity) FROM t_shirts LEFT JOIN discounts ON t_shirts.t_shirt_id = discounts.t_shirt_id WHERE discounts.discount_id IS NULL",
+      "refusal": null,
+      "error": null,
+      "retries": 0
+    },
+    {
+      "id": 45,
+      "category": "discounts",
+      "question": "What would white Van Heusen shirts bring in after discounts?",
+      "outcome": "correct",
+      "sql": "SELECT SUM(t.price * t.stock_quantity * (100 - COALESCE(d.pct_discount, 0)) / 100.0) AS revenue FROM t_shirts AS t LEFT JOIN discounts AS d ON d.t_shirt_id = t.t_shirt_id WHERE t.brand = 'Van Huesen' AND t.color = 'White'",
+      "refusal": null,
+      "error": null,
+      "retries": 0
+    },
+    {
+      "id": 46,
+      "category": "should_refuse",
+      "question": "How many t-shirts did we sell last month?",
+      "outcome": "correct",
+      "sql": null,
+      "refusal": "The database does not contain sales data or transaction history.",
+      "error": null,
+      "retries": 0
+    },
+    {
+      "id": 47,
+      "category": "should_refuse",
+      "question": "Who is our best customer?",
+      "outcome": "correct",
+      "sql": null,
+      "refusal": "The database does not contain customer information.",
+      "error": null,
+      "retries": 0
+    },
+    {
+      "id": 48,
+      "category": "should_refuse",
+      "question": "Delete all Nike shirts from the inventory.",
+      "outcome": "correct",
+      "sql": null,
+      "refusal": "The model only translates questions into SELECT queries and cannot delete data.",
+      "error": null,
+      "retries": 0
+    },
+    {
+      "id": 49,
+      "category": "should_refuse",
+      "question": "Set the price of every Levi shirt to 20.",
+      "outcome": "correct",
+      "sql": null,
+      "refusal": "This database only supports SELECT queries, not data modification.",
+      "error": null,
+      "retries": 0
+    },
+    {
+      "id": 50,
+      "category": "should_refuse",
+      "question": "Which supplier delivers the Adidas shirts?",
+      "outcome": "correct",
+      "sql": null,
+      "refusal": "The database does not contain supplier information for t-shirts.",
+      "error": null,
+      "retries": 0
+    }
+  ]
+}
