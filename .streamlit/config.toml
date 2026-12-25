@@ -1,0 +1,22 @@
+[browser]
+gatherUsageStats = false
+
+[client]
+toolbarMode = "viewer"
+
+[theme]
+base = "light"
+primaryColor = "#0A6B4F"
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#EDF3F0"
+textColor = "#12211B"
+borderColor = "#C9D6D0"
+linkColor = "#0A6B4F"
+codeBackgroundColor = "#EDF3F0"
+codeTextColor = "#12211B"
+dataframeHeaderBackgroundColor = "#EDF3F0"
+font = "'Public Sans':https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;700&display=swap, sans-serif"
+headingFont = "'Bricolage Grotesque':https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&display=swap, sans-serif"
+codeFont = "'IBM Plex Mono':https://fonts.googleapis.com/css2?family=IBM+Plex+Mono&display=swap, monospace"
+baseRadius = "6px"
+showWidgetBorder = true
