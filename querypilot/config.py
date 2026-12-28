@@ -16,6 +16,7 @@ class Settings:
     database_url: str | None  # None means the bundled SQLite demo database
     allowed_tables: tuple[str, ...]  # empty means every table in the database
     schema_tables: int  # databases with more tables than this get a schema search
+    sample_values: int  # example values shown for each high-variety text column
     max_rows: int
     timeout_seconds: int
 
@@ -34,6 +35,7 @@ def load_settings() -> Settings:
             t.strip() for t in (env("ALLOWED_TABLES") or "").split(",") if t.strip()
         ),
         schema_tables=int(env("SCHEMA_TABLES") or 8),
+        sample_values=int(env("SAMPLE_VALUES") or 3),
         max_rows=int(env("MAX_ROWS") or 200),
         timeout_seconds=int(env("QUERY_TIMEOUT_SECONDS") or 5),
     )

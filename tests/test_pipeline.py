@@ -47,6 +47,27 @@ def test_unsafe_sql_never_runs(db):
     assert db.run("SELECT COUNT(*) FROM discounts").rows == [(18,)]
 
 
+def test_empty_result_gets_a_second_look(db):
+    wrong = "SELECT SUM(stock_quantity) FROM t_shirts WHERE color = 'white'"
+    right = "SELECT COUNT(*) FROM t_shirts WHERE color = 'White'"
+    qp, llm = pilot(db, wrong, right)
+    answer = qp.ask("White shirts?")
+    assert answer.result.rows[0][0] > 0
+    assert "found nothing" in llm.calls[1][-1][1]
+    assert answer.failed_attempts == []
+
+
+@pytest.mark.parametrize("second", ["{same}", "CANNOT_ANSWER: none", "SELECT nope FROM t_shirts"])
+def test_an_answer_that_really_is_empty_is_kept(db, second):
+    same = "SELECT t_shirt_id FROM t_shirts WHERE brand = 'Puma'"
+    second = second.format(same=same)
+    qp, llm = pilot(db, same, second, second)
+    answer = qp.ask("Puma shirts?")
+    assert answer.result.rows == []
+    assert answer.error is None and answer.refusal is None
+    assert len(llm.calls) <= MAX_ATTEMPTS
+
+
 def test_refusal(db):
     qp, _ = pilot(db, "CANNOT_ANSWER: There is no sales history.")
     answer = qp.ask("Sales last month?")

@@ -88,6 +88,7 @@ def from_settings(settings: Settings) -> MCPServer:
         settings.allowed_tables,
         settings.max_rows,
         settings.timeout_seconds,
+        settings.sample_values,
     )
     return build_server(db, cache(lambda: QueryPilot.from_settings(settings)))
 

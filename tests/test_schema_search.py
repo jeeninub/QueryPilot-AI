@@ -56,6 +56,20 @@ def test_awkward_column_names_are_quoted_in_the_schema(school):
     assert "\"City Name\" TEXT -- values: 'Jaipur'" in school.schema
 
 
+def test_high_variety_columns_show_samples(tmp_path):
+    engine = create_engine(f"sqlite:///{tmp_path / 'many.db'}")
+    with engine.begin() as conn:
+        conn.execute(text("CREATE TABLE usage (month TEXT, note TEXT)"))
+        for i in range(30):
+            conn.execute(text(f"INSERT INTO usage VALUES ('{201301 + i}', '{'long ' * 20}{i}')"))
+    engine.dispose()
+    url = f"sqlite:///{tmp_path / 'many.db'}"
+    schema = Database(url).schema
+    assert "month TEXT -- e.g. '201301', '201302', '201303'" in schema
+    assert "long" not in schema
+    assert "201301" not in Database(url, sample_values=0).schema
+
+
 def test_only_the_found_tables_reach_the_model(school):
     seen = []
 
@@ -71,7 +85,7 @@ def test_only_the_found_tables_reach_the_model(school):
 
 
 def test_refusal_is_retried_with_every_table(school):
-    replies = ["CANNOT_ANSWER: no such table", "SELECT COUNT(*) FROM invoice"]
+    replies = ["CANNOT_ANSWER: no such table", "SELECT COUNT(*) FROM venue"]
     pilot = QueryPilot(
         school, lambda m: replies.pop(0), lambda q: [], build_table_search(school, embed, k=1)
     )

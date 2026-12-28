@@ -13,6 +13,7 @@ from querypilot.config import DEMO_DB
 from querypilot.demo_data import build_sqlite
 
 MAX_LISTED_VALUES = 20
+MAX_SAMPLE_LENGTH = 40
 
 
 class QueryError(Exception):
@@ -33,9 +34,11 @@ class Database:
         allowed_tables: tuple[str, ...] = (),
         max_rows: int = 200,
         timeout_seconds: int = 5,
+        sample_values: int = 3,
     ):
         self.max_rows = max_rows
         self.timeout_seconds = timeout_seconds
+        self.sample_values = sample_values
         if url is None:
             if not DEMO_DB.exists():
                 build_sqlite()
@@ -96,10 +99,12 @@ class Database:
         return "\n\n".join(self._described[t] for t in self.tables if t in tables)
 
     def _describe_tables(self) -> dict[str, str]:
-        """Tables, columns, keys, and the actual values of low-variety text columns.
+        """Tables, columns, keys, and values: all of them for low-variety text columns,
+        a few samples for the rest.
 
         The values matter: without them the model has to guess that "extra small"
-        is stored as 'XS' or that "Van Heusen" is stored as 'Van Huesen'.
+        is stored as 'XS', that "Van Heusen" is stored as 'Van Huesen', or that a date
+        looks like '201302'.
         """
         inspector = inspect(self.engine)
         quote = self.engine.dialect.identifier_preparer.quote
@@ -130,6 +135,10 @@ class Database:
                             found = sorted(found, key=str)
                             line += " -- values: " + ", ".join(repr(v) for v in found)
                             self.columns[table][name] = [str(v) for v in found]
+                        else:
+                            short = [v for v in found if 0 < len(str(v)) <= MAX_SAMPLE_LENGTH]
+                            if samples := short[: self.sample_values]:
+                                line += " -- e.g. " + ", ".join(repr(v) for v in samples)
                     lines.append(line)
                 for key in inspector.get_foreign_keys(table):
                     if key["referred_table"] in self.tables:

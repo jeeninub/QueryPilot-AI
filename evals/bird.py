@@ -31,7 +31,7 @@ from evals.run import paced
 from evals.scoring import same_answer
 from querypilot.config import load_settings
 from querypilot.database import Database, Result
-from querypilot.llm import gemini
+from querypilot.llm import LLM, KeyRejected, ModelUnavailable, gemini
 from querypilot.pipeline import QueryPilot
 from querypilot.retrieval import embedding_model
 from querypilot.schema_search import build_table_search
@@ -207,6 +207,22 @@ def grade(pilot: QueryPilot, item: dict) -> dict:
     }
 
 
+def patient(llm: LLM) -> LLM:
+    """Wait out a busy API instead of losing the question."""
+
+    def call(messages):
+        for pause in (10, 30, 60, 90):
+            try:
+                return llm(messages)
+            except KeyRejected:
+                raise
+            except ModelUnavailable:
+                time.sleep(pause)
+        return llm(messages)
+
+    return call
+
+
 def run(args) -> int:
     settings = replace(load_settings(), fallback_model=None)
     if not settings.google_api_key:
@@ -214,7 +230,7 @@ def run(args) -> int:
         return 2
     db = Database(f"sqlite:///{MERGED}", (), MAX_ROWS, TIMEOUT)
     find = build_table_search(db, _embed, args.tables) if args.schema == "search" else None
-    llm = paced(gemini(settings.model, settings.google_api_key), args.rpm)
+    llm = patient(paced(gemini(settings.model, settings.google_api_key), args.rpm))
     pilot = QueryPilot(db, llm, lambda question: [], find)
 
     label = f"search{args.tables}" if args.schema == "search" else "all"

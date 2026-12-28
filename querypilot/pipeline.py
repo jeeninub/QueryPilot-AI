@@ -12,6 +12,11 @@ from querypilot.sql_guard import UnsafeQuery, check_sql
 
 MAX_ATTEMPTS = 3
 REFUSAL = "CANNOT_ANSWER:"
+SECOND_LOOK = (
+    "That query ran but found nothing. Compare each filter with the values in the schema: "
+    "spelling, upper or lower case, date format. If one is wrong, reply with a corrected query "
+    "only. If they are all right, reply with the same query."
+)
 
 SYSTEM_PROMPT = """You translate questions into one {dialect} SELECT query.
 
@@ -64,6 +69,7 @@ class QueryPilot:
             settings.allowed_tables,
             settings.max_rows,
             settings.timeout_seconds,
+            settings.sample_values,
         )
         return cls(
             db=db,
@@ -85,24 +91,30 @@ class QueryPilot:
     def _ask(self, question: str, tables: list[str]) -> Answer:
         answer = Answer(question, tables=tables)
         messages = self._first_messages(question, tables)
-        for _ in range(MAX_ATTEMPTS):
+        for attempt in range(1, MAX_ATTEMPTS + 1):
             reply = self.llm(messages).strip()
             if reply.startswith(REFUSAL):
+                if answer.result:  # it already ran a query, so keep what that found
+                    return answer
                 answer.refusal = reply.removeprefix(REFUSAL).strip()
                 return answer
             sql = extract_sql(reply)
             try:
                 sql = check_sql(sql, self.db.dialect, self.db.tables)
-                answer.result = self.db.run(sql)
-                answer.sql = sql
-                return answer
+                result = self.db.run(sql)
+                second_look = answer.result is not None
+                answer.result, answer.sql = result, sql
+                if second_look or attempt == MAX_ATTEMPTS or not found_nothing(result):
+                    return answer
+                messages += [("ai", reply), ("human", SECOND_LOOK)]
             except (UnsafeQuery, QueryError) as error:
                 answer.failed_attempts.append((sql, str(error)))
                 messages += [
                     ("ai", reply),
                     ("human", f"That query failed: {error}\nReply with a corrected query only."),
                 ]
-        answer.error = answer.failed_attempts[-1][1]
+        if answer.result is None:
+            answer.error = answer.failed_attempts[-1][1]
         return answer
 
     def _first_messages(self, question: str, tables: list[str]) -> list[tuple[str, str]]:
@@ -115,6 +127,11 @@ class QueryPilot:
         for example in self.retrieve(question):
             messages += [("human", example["question"]), ("ai", example["sql"])]
         return [*messages, ("human", question)]
+
+
+def found_nothing(result: Result) -> bool:
+    """No rows, or only empty and zero values, which is what a filter that matches nothing gives."""
+    return all(not value for row in result.rows for value in row)
 
 
 def extract_sql(reply: str) -> str:
