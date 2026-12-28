@@ -104,7 +104,7 @@ def test_page_says_when_the_model_is_busy(monkeypatch):
 def test_a_changed_key_is_used_without_a_restart(monkeypatch):
     keys = []
 
-    def fake_gemini(model, key, fallback):
+    def fake_gemini(model, key, fallback, thinking=None):
         keys.append(key)
         return lambda messages: "SELECT 1"
 
