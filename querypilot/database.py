@@ -61,7 +61,10 @@ class Database:
         if missing:
             raise ValueError(f"ALLOWED_TABLES not found in the database: {sorted(missing)}")
         self.tables = list(allowed_tables) or existing
-        self.schema = self._describe_schema()
+        self.columns: dict[str, dict[str, list[str]]] = {}  # table -> column -> listed values
+        self.links: dict[str, set[str]] = {t: set() for t in self.tables}  # foreign keys, both ways
+        self._described = self._describe_tables()
+        self.schema = self.schema_for(self.tables)
 
     def _make_mysql_session_safe(self, connection, _record) -> None:
         with connection.cursor() as cursor:
@@ -88,7 +91,11 @@ class Database:
         except SQLAlchemyError as error:
             raise QueryError(str(getattr(error, "orig", None) or error)) from error
 
-    def _describe_schema(self) -> str:
+    def schema_for(self, tables: list[str]) -> str:
+        """The schema text of some tables, always in database order."""
+        return "\n\n".join(self._described[t] for t in self.tables if t in tables)
+
+    def _describe_tables(self) -> dict[str, str]:
         """Tables, columns, keys, and the actual values of low-variety text columns.
 
         The values matter: without them the model has to guess that "extra small"
@@ -96,14 +103,16 @@ class Database:
         """
         inspector = inspect(self.engine)
         quote = self.engine.dialect.identifier_preparer.quote
-        blocks = []
+        described = {}
         with self.engine.connect() as conn:
             for table in self.tables:
-                lines = [f"Table {table}"]
+                lines = [f"Table {quote(table)}"]
+                self.columns[table] = {}
                 primary = inspector.get_pk_constraint(table)["constrained_columns"]
                 for column in inspector.get_columns(table):
                     name = column["name"]
-                    line = f"  {name} {column['type']}"
+                    line = f"  {quote(name)} {column['type']}"
+                    self.columns[table][name] = []
                     if name in primary:
                         line += " PRIMARY KEY"
                     if hasattr(column["type"], "length"):
@@ -118,16 +127,20 @@ class Database:
                             .all()
                         )
                         if 0 < len(found) <= MAX_LISTED_VALUES:
-                            line += " -- values: " + ", ".join(repr(v) for v in sorted(found))
+                            found = sorted(found, key=str)
+                            line += " -- values: " + ", ".join(repr(v) for v in found)
+                            self.columns[table][name] = [str(v) for v in found]
                     lines.append(line)
                 for key in inspector.get_foreign_keys(table):
                     if key["referred_table"] in self.tables:
+                        self.links[table].add(key["referred_table"])
+                        self.links[key["referred_table"]].add(table)
                         lines.append(
-                            f"  FOREIGN KEY {', '.join(key['constrained_columns'])} -> "
-                            f"{key['referred_table']}({', '.join(key['referred_columns'])})"
+                            f"  FOREIGN KEY {', '.join(map(quote, key['constrained_columns']))} -> "
+                            f"{quote(key['referred_table'])}({', '.join(map(quote, key['referred_columns']))})"
                         )
-                blocks.append("\n".join(lines))
-        return "\n\n".join(blocks)
+                described[table] = "\n".join(lines)
+        return described
 
 
 def _plain(value):

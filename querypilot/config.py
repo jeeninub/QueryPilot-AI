@@ -15,6 +15,7 @@ class Settings:
     fallback_model: str | None  # asked when the main model is busy
     database_url: str | None  # None means the bundled SQLite demo database
     allowed_tables: tuple[str, ...]  # empty means every table in the database
+    schema_tables: int  # databases with more tables than this get a schema search
     max_rows: int
     timeout_seconds: int
 
@@ -32,6 +33,7 @@ def load_settings() -> Settings:
         allowed_tables=tuple(
             t.strip() for t in (env("ALLOWED_TABLES") or "").split(",") if t.strip()
         ),
+        schema_tables=int(env("SCHEMA_TABLES") or 8),
         max_rows=int(env("MAX_ROWS") or 200),
         timeout_seconds=int(env("QUERY_TIMEOUT_SECONDS") or 5),
     )
