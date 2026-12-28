@@ -174,7 +174,7 @@ python -m evals.run --examples 0    # without the worked examples
 
 If the API fails on any question, the run gives no score. Add `--resume` to retry only those.
 
-**Not yet rerun.** These scores are from before the second look at empty results was added. The prompt for this database is unchanged. A rerun on 28 December stopped at the free daily limit: of 48 standard questions answered, 47 were correct, with the same one miss. The hard set has not been rerun.
+**Which version was scored.** These scores are from the 25 December version. The second look at empty results came later, and the prompt for this database did not change. A partial check of the new version on 28 December got 47 of 48 standard questions right, with the same one miss. The hard set was not repeated.
 
 ### BIRD, a public benchmark
 
