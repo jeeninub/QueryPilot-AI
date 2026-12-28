@@ -65,8 +65,9 @@ def test_high_variety_columns_show_samples(tmp_path):
     engine.dispose()
     url = f"sqlite:///{tmp_path / 'many.db'}"
     schema = Database(url).schema
-    assert "month TEXT -- e.g. '201301', '201302', '201303'" in schema
+    assert "month TEXT -- some of many values: '201301', '201302', '201303'" in schema
     assert "long" not in schema
+    assert "may still be in the data" in schema
     assert "201301" not in Database(url, sample_values=0).schema
 
 

@@ -73,7 +73,12 @@ class QueryPilot:
         )
         return cls(
             db=db,
-            llm=gemini(settings.model, settings.google_api_key, settings.fallback_model),
+            llm=gemini(
+                settings.model,
+                settings.google_api_key,
+                settings.fallback_model,
+                settings.thinking,
+            ),
             retrieve=build_retriever(examples),
             find_tables=build_table_search(
                 db, lambda texts: embedding_model().embed_documents(texts), settings.schema_tables

@@ -14,6 +14,11 @@ from querypilot.demo_data import build_sqlite
 
 MAX_LISTED_VALUES = 20
 MAX_SAMPLE_LENGTH = 40
+SAMPLES = " -- some of many values: "
+SAMPLES_NOTE = (
+    "Columns marked 'some of many values' hold other values too. A name missing from such a list "
+    "may still be in the data, so filter on it instead of refusing.\n\n"
+)
 
 
 class QueryError(Exception):
@@ -96,7 +101,8 @@ class Database:
 
     def schema_for(self, tables: list[str]) -> str:
         """The schema text of some tables, always in database order."""
-        return "\n\n".join(self._described[t] for t in self.tables if t in tables)
+        text = "\n\n".join(self._described[t] for t in self.tables if t in tables)
+        return SAMPLES_NOTE + text if SAMPLES in text else text
 
     def _describe_tables(self) -> dict[str, str]:
         """Tables, columns, keys, and values: all of them for low-variety text columns,
@@ -138,7 +144,7 @@ class Database:
                         else:
                             short = [v for v in found if 0 < len(str(v)) <= MAX_SAMPLE_LENGTH]
                             if samples := short[: self.sample_values]:
-                                line += " -- e.g. " + ", ".join(repr(v) for v in samples)
+                                line += SAMPLES + ", ".join(repr(v) for v in samples)
                     lines.append(line)
                 for key in inspector.get_foreign_keys(table):
                     if key["referred_table"] in self.tables:

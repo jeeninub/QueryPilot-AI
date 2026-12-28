@@ -188,6 +188,7 @@ def grade(pilot: QueryPilot, item: dict) -> dict:
         return {**record, "outcome": "api_error", "detail": str(error)[:300]}
     expected = reference_rows(item)
     got = answer.result
+    picked = pilot.find_tables(ask_text(item))
     # BIRD's own rule: the two sets of rows are identical.
     strict = got is not None and set(got.rows) == set(expected.rows)
     # The rule used for the t-shirt questions: extra columns are fine.
@@ -196,8 +197,10 @@ def grade(pilot: QueryPilot, item: dict) -> dict:
         **record,
         "outcome": "correct" if strict else "wrong",
         "correct_ignoring_extra_columns": lenient,
-        "tables_found": tables_used(item) <= {t.lower() for t in answer.tables},
-        "tables_shown": len(answer.tables),
+        # What schema search picked, even if a refusal then led to a retry with every table.
+        "tables_found": tables_used(item) <= {t.lower() for t in picked},
+        "tables_shown": len(picked),
+        "retried_with_all_tables": len(answer.tables) > len(picked),
         "sql": answer.sql,
         "reference": item["SQL"],
         "refusal": answer.refusal,
@@ -230,11 +233,13 @@ def run(args) -> int:
         return 2
     db = Database(f"sqlite:///{MERGED}", (), MAX_ROWS, TIMEOUT)
     find = build_table_search(db, _embed, args.tables) if args.schema == "search" else None
-    llm = patient(paced(gemini(settings.model, settings.google_api_key), args.rpm))
+    llm = patient(
+        paced(gemini(settings.model, settings.google_api_key, thinking=args.thinking), args.rpm)
+    )
     pilot = QueryPilot(db, llm, lambda question: [], find)
 
     label = f"search{args.tables}" if args.schema == "search" else "all"
-    name = f"bird-{args.split}-{settings.model}-{label}"
+    name = f"bird-{args.split}-{settings.model}-{label}-thinking-{args.thinking or 'none'}"
     out = HERE / "results" / f"{name}.json"
     unfinished = HERE / "results" / f"{name}.unfinished.json"
     done = {}
@@ -259,10 +264,12 @@ def run(args) -> int:
         "split": args.split,
         "model": settings.model,
         "schema": label,
+        "thinking": args.thinking,
         "total": len(records),
         "correct": outcomes["correct"],
         "correct_ignoring_extra_columns": sum(r["correct_ignoring_extra_columns"] for r in records),
         "tables_found": sum(r["tables_found"] for r in records),
+        "retried_with_all_tables": sum(r["retried_with_all_tables"] for r in records),
         "average_tables_shown": round(sum(r["tables_shown"] for r in records) / len(records), 1),
     }
     unfinished.unlink(missing_ok=True)
@@ -279,6 +286,7 @@ def main() -> int:
     parser.add_argument("--schema", choices=["search", "all"], default="search")
     parser.add_argument("--tables", type=int, default=8, help="tables schema search may pick")
     parser.add_argument("--split", choices=["dev", "test"], default="test")
+    parser.add_argument("--thinking", choices=["low", "medium", "high"])
     parser.add_argument("--rpm", type=int, default=12, help="requests per minute (free tier: 15)")
     parser.add_argument("--resume", action="store_true")
     args = parser.parse_args()

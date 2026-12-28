@@ -13,6 +13,7 @@ class Settings:
     google_api_key: str | None
     model: str
     fallback_model: str | None  # asked when the main model is busy
+    thinking: str | None  # low, medium or high; None means the model's default
     database_url: str | None  # None means the bundled SQLite demo database
     allowed_tables: tuple[str, ...]  # empty means every table in the database
     schema_tables: int  # databases with more tables than this get a schema search
@@ -30,6 +31,7 @@ def load_settings() -> Settings:
         google_api_key=env("GOOGLE_API_KEY") or None,
         model=env("QUERYPILOT_MODEL") or "gemini-3.5-flash-lite",
         fallback_model=env("QUERYPILOT_FALLBACK_MODEL") or "gemini-3.1-flash-lite",
+        thinking=env("QUERYPILOT_THINKING") or None,
         database_url=env("DATABASE_URL") or None,
         allowed_tables=tuple(
             t.strip() for t in (env("ALLOWED_TABLES") or "").split(",") if t.strip()
