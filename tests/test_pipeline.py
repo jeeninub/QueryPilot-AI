@@ -48,7 +48,7 @@ def test_unsafe_sql_never_runs(db):
 
 
 def test_empty_result_gets_a_second_look(db):
-    wrong = "SELECT SUM(stock_quantity) FROM t_shirts WHERE color = 'white'"
+    wrong = "SELECT SUM(stock_quantity) FROM t_shirts WHERE color = 'Off-white'"
     right = "SELECT COUNT(*) FROM t_shirts WHERE color = 'White'"
     qp, llm = pilot(db, wrong, right)
     answer = qp.ask("White shirts?")
